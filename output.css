@@ -280,6 +280,9 @@
   .grid {
     display: grid;
   }
+  .hidden {
+    display: none;
+  }
   .table {
     display: table;
   }
@@ -751,6 +754,11 @@
     }
     .hover\:bg-gray-200:hover {
       background-color: var(--color-gray-200);
+    }
+  }
+  @media (width < 48rem) {
+    .max-md\:block {
+      display: block;
     }
   }
 }
