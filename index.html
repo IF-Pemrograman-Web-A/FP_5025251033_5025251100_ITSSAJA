@@ -9,60 +9,68 @@
 
 <body class="font-mono bg-gray-200">
 
-    <header class="fixed top-0 inset-x-0 backdrop-blur-md bg-white/40 w-screen z-50">
+    <header class="fixed top-0 inset-x-0 backdrop-blur-md bg-white/40 z-50">
         <!-- HEADER -->
-        <div class="flex justify-between items-center p-4 w-full">
-            <h1 class="text-4xl font-bold text-blue-800">ITSSaja</h1>
+        <div class="flex justify-between items-center gap-3 p-3 md:p-4 w-full">
+            <!-- HAMBURGER -->
+            <button id="menu-toggle" aria-label="Toggle menu" aria-expanded="false" class="md:hidden p-2 rounded-md hover:bg-blue-100">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+            </button>
 
-            <input type="text" placeholder="Search..." class="border border-gray-300 rounded-md p-2 w-2/5">
-            
-            <button class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-2xl">
+            <h1 class="text-2xl md:text-4xl font-bold text-blue-800 shrink-0">ITSSaja</h1>
+
+            <input type="text" placeholder="Search..." class="border border-gray-300 rounded-md p-2 flex-1 min-w-0">
+
+            <button class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-3 md:px-4 rounded-2xl">
                 Login
             </button>
         </div>
     </header>
 
-    <aside class="fixed top-16 max-md:block hidden backdrop-blur-md bg-white/40 z-40 flex flex-col justify-start items-start space-y-5 p-5 w-64 h-screen">
+    <!-- MOBILE BACKDROP -->
+    <div id="menu-backdrop" class="fixed inset-0 bg-black/30 z-30 hidden md:hidden"></div>
+
+    <aside id="sidebar" class="fixed top-16 bottom-0 left-0 z-40 w-64 p-5 space-y-5 overflow-y-auto backdrop-blur-md bg-white/80 md:bg-white/40 flex flex-col items-start-translate-x-full md:translate-x-0 transition-transform duration-200">
         <!-- NAVBAR -->
         <button class="hover:bg-blue-100 w-full text-left rounded-md p-2">Home</button>
         <button class="hover:bg-blue-100 w-full text-left rounded-md p-2">About</button>
         <button class="hover:bg-blue-100 w-full text-left rounded-md p-2">Cart</button>
     </aside>
 
-    <main class="pt-16 pl-64">
+    <main class="pt-16 md:pl-64">
         <!-- MAIN CONTENT -->
         <div class="flex flex-row justify-start">
-            <!-- FLEXBOX AND LAYOUT -->
-         
-            <div class="flex flex-col justify-start items-center space-y-2 p-5 w-full">
-                <!-- MAIN CONTENT -->
 
-                <div class="pt-12 px-2 pb-2 rounded-1xl w-full">
-                    <!-- CARD -->
-                    <img src=".\images\banner\10209c99d5a76a2473e940ff52aeade5_5735027534177521494.jpg" alt="Banner" class="rounded-lg w-full max-h-64 object-cover">
-                </div> 
-            
-                <div class="m-2 rounded-2xl w-5/6 bg-gray-100 p-4">
-                    <!-- ANOTHER BUTTON -->
-                    <button class="bg-gray-50 py-2 px-4 rounded-md hover:bg-gray-200">Another Button</button>
-                </div> 
+            <div class="flex flex-col justify-start items-center space-y-2 p-3 md:p-5 w-full min-w-0">
 
-                <div class="flex flex-center gap-2 mt-4">
-                    <!--- CATEGORY LIST -->
-                    <button class="bg-blue-100 py-2 px-4 rounded-md hover:bg-blue-200">Category 1</button>
-                    <button class="bg-blue-100 py-2 px-4 rounded-md hover:bg-blue-200">Category 2</button>
-                    <button class="bg-blue-100 py-2 px-4 rounded-md hover:bg-blue-200">Category 3</button>
-                    <button class="bg-blue-100 py-2 px-4 rounded-md hover:bg-blue-200">Category 4</button>
-                    <button class="bg-blue-100 py-2 px-4 rounded-md hover:bg-blue-200">Category 5</button>
-                    <button class="bg-blue-100 py-2 px-4 rounded-md hover:bg-blue-200">Category 6</button>
-                    <button class="bg-blue-100 py-2 px-4 rounded-md hover:bg-blue-200">Category 7</button>
+                <div class="pt-6 px-2 pb-2 rounded-lg w-full">
+                    <!-- BANNER -->
+                    <img src="./images/banner/10209c99d5a76a2473e940ff52aeade5_5735027534177521494.jpg" alt="Banner" class="rounded-lg w-full h-32 sm:h-48 md:h-64 object-cover">
                 </div>
 
-                <div class="grid grid-cols-4 gap-y-4 gap-x-10 w-full py-5">
-                    <!--- PRODUCT LIST -->
+                <div class="m-2 rounded-2xl w-full md:w-5/6 bg-gray-100 p-4">
+                    <!-- ANOTHER BUTTON -->
+                    <button class="bg-gray-50 py-2 px-4 rounded-md hover:bg-gray-200">Another Button</button>
+                </div>
+
+                <!-- CATEGORY LIST: wraps on desktop, scrolls sideways on mobile -->
+                <div class="flex gap-2 mt-4 w-full overflow-x-auto pb-2 md:flex-wrap md:justify-center md:overflow-visible">
+                    <button class="bg-blue-100 py-2 px-4 rounded-md hover:bg-blue-200 whitespace-nowrap shrink-0">Category 1</button>
+                    <button class="bg-blue-100 py-2 px-4 rounded-md hover:bg-blue-200 whitespace-nowrap shrink-0">Category 2</button>
+                    <button class="bg-blue-100 py-2 px-4 rounded-md hover:bg-blue-200 whitespace-nowrap shrink-0">Category 3</button>
+                    <button class="bg-blue-100 py-2 px-4 rounded-md hover:bg-blue-200 whitespace-nowrap shrink-0">Category 4</button>
+                    <button class="bg-blue-100 py-2 px-4 rounded-md hover:bg-blue-200 whitespace-nowrap shrink-0">Category 5</button>
+                    <button class="bg-blue-100 py-2 px-4 rounded-md hover:bg-blue-200 whitespace-nowrap shrink-0">Category 6</button>
+                    <button class="bg-blue-100 py-2 px-4 rounded-md hover:bg-blue-200 whitespace-nowrap shrink-0">Category 7</button>
+                </div>
+
+                <!-- PRODUCT LIST -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6 w-full py-5">
 
                     <div class="bg-white p-4 rounded-lg shadow-md">
-                        <img src=".\images\1.jpg" alt="Product 1" class="w-full h-48 object-cover rounded-md">
+                        <img src="./images/1.jpg" alt="Product 1" class="w-full h-48 object-cover rounded-md">
                         <h2 class="text-lg font-semibold mt-2">Product 1</h2>
                         <p class="text-gray-600">$10.00</p>
                     </div>
@@ -72,5 +80,7 @@
             </div>
         </div>
     </main>
+
+    <script src="script.js"></script>
 </body>
 </html>
