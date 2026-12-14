@@ -50,11 +50,6 @@
                     <img src="./images/banner/10209c99d5a76a2473e940ff52aeade5_5735027534177521494.jpg" alt="Banner" class="rounded-lg w-full h-32 sm:h-48 md:h-64 object-cover">
                 </div>
 
-                <div class="m-2 rounded-2xl w-full md:w-5/6 bg-gray-100 p-4">
-                    <!-- ANOTHER BUTTON -->
-                    <button class="bg-gray-50 py-2 px-4 rounded-md hover:bg-gray-200">Another Button</button>
-                </div>
-
                 <!-- CATEGORY LIST: wraps on desktop, scrolls sideways on mobile -->
                 <div class="flex gap-2 mt-4 w-full overflow-x-auto pb-2 md:flex-wrap md:justify-center md:overflow-visible">
                     <button class="bg-blue-100 py-2 px-4 rounded-md hover:bg-blue-200 whitespace-nowrap shrink-0">Category 1</button>
@@ -65,6 +60,17 @@
                     <button class="bg-blue-100 py-2 px-4 rounded-md hover:bg-blue-200 whitespace-nowrap shrink-0">Category 6</button>
                     <button class="bg-blue-100 py-2 px-4 rounded-md hover:bg-blue-200 whitespace-nowrap shrink-0">Category 7</button>
                 </div>
+                
+                <!-- SORTING BUTTONS -->
+                <div class="w-full flex justify-end gap-2 items-center">
+                    <label for="sort"> Sort by:</label>
+                    <select id="sort" class="border border-gray-300 rounded-md p-2">
+                        <option value="price-asc">Price: Low to High</option>
+                        <option value="price-desc">Price: High to Low</option>
+                        <option value="name-asc">Name: A-Z</option>
+                        <option value="name-desc">Name: Z-A</option>
+                    </select>
+                </div>
 
                 <!-- PRODUCT LIST -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6 w-full py-5">
@@ -72,11 +78,9 @@
                     <div class="bg-white p-4 rounded-lg shadow-md">
                         <img src="./images/1.jpg" alt="Product 1" class="w-full h-48 object-cover rounded-md">
                         <h2 class="text-lg font-semibold mt-2">Product 1</h2>
-                        <p class="text-gray-600">$10.00</p>
+                        <p class="text-gray-600">Rp10.000,00</p>
                     </div>
-
                 </div>
-
             </div>
         </div>
     </main>
