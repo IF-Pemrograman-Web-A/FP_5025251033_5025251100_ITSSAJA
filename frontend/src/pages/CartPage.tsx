@@ -70,8 +70,8 @@ export default function CartPage() {
               </div>
             ))}
 
-            <div className="w-full">
-              <div className="mb-10">
+            <div className="w-full rounded-lg bg-white/85 p-4 shadow-md">
+              <div className="mb-6">
                 <h2 className="text-lg font-semibold mb-2">Payment Method:</h2>
                 <select
                   value={payment}

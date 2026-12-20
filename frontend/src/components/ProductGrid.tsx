@@ -3,7 +3,7 @@ import ProductCard from './ProductCard'
 
 export default function ProductGrid({ products }: { products: Product[] }) {
   if (products.length === 0) {
-    return <p className="w-full py-10 text-center text-gray-600">No products found.</p>
+    return <p className="w-full rounded-lg bg-white/85 p-6 text-center text-gray-700 shadow-md">No products found.</p>
   }
 
   return (

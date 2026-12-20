@@ -8,7 +8,7 @@ interface SortSelectProps {
 export default function SortSelect({ value, onChange }: SortSelectProps) {
   return (
     <div className="w-full flex justify-end gap-2 items-center">
-      <label htmlFor="sort">Sort by:</label>
+      <label htmlFor="sort" className="rounded-md bg-white/80 px-2 py-1">Sort by:</label>
       <select
         id="sort"
         value={value}
