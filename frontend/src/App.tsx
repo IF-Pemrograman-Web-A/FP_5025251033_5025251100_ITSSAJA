@@ -9,6 +9,8 @@ import AboutPage from './pages/AboutPage'
 import NotFoundPage from './pages/NotFoundPage'
 import MyItemsPage from './pages/MyItemsPage'
 import ItemFormPage from './pages/ItemFormPage'
+import ItemDetailPage from './pages/ItemDetailPage'
+import OrdersPage from './pages/OrdersPage'
 import ProtectedRoute from './components/ProtectedRoute'
 import PhotoBackdrop from './components/PhotoBackdrop'
 
@@ -19,6 +21,7 @@ export default function App() {
         <Route element={<PhotoBackdrop />}>
           <Route index element={<HomePage />} />
           <Route path="search" element={<SearchPage />} />
+          <Route path="items/:id" element={<ItemDetailPage />} />
           <Route path="cart" element={<CartPage />} />
           <Route path="login" element={<LoginPage />} />
           <Route path="register" element={<RegisterPage />} />
@@ -26,6 +29,7 @@ export default function App() {
             <Route path="my-items" element={<MyItemsPage />} />
             <Route path="my-items/new" element={<ItemFormPage />} />
             <Route path="my-items/:id/edit" element={<ItemFormPage />} />
+            <Route path="orders" element={<OrdersPage />} />
           </Route>
           <Route path="about" element={<AboutPage />} />
           <Route path="*" element={<NotFoundPage />} />

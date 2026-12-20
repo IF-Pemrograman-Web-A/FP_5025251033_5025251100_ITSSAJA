@@ -34,6 +34,50 @@ export interface ItemPage {
 
 export type FieldErrors = Record<string, string>
 
+export type PaymentMethod = 'bank-transfer' | 'qris' | 'cod'
+export type OrderStatus = 'pending' | 'completed' | 'cancelled'
+
+export interface OrderLine {
+  item_id: number | null // null bila item sudah dihapus penjual
+  title: string
+  price: number
+  quantity: number
+  subtotal: number
+}
+
+export interface Counterparty {
+  id: number
+  name: string
+  phone?: string // hanya ada selama order belum dibatalkan
+}
+
+export interface Order {
+  id: number
+  status: OrderStatus
+  payment_method: PaymentMethod
+  total: number
+  role: 'buyer' | 'seller' // peran user yang login di order ini
+  counterparty: Counterparty // penjual bila role = buyer, pembeli bila role = seller
+  items: OrderLine[]
+  created_at: string
+  updated_at: string
+}
+
+export interface OrderPage {
+  data: Order[]
+  page: number
+  limit: number
+  total: number
+}
+
+/** Alasan satu baris keranjang ditolak saat checkout (HTTP 409). */
+export interface OrderProblem {
+  item_id: number
+  title?: string
+  reason: 'not_found' | 'own_item' | 'insufficient_stock'
+  available: number
+}
+
 export type SortKey = 'newest' | 'price-asc' | 'price-desc' | 'name-asc' | 'name-desc'
 
 export interface ListParams {
@@ -53,12 +97,14 @@ export interface RegisterInput {
 export class ApiError extends Error {
   status: number // 0 = server tidak terjangkau
   fields: FieldErrors
+  problems: OrderProblem[]
 
-  constructor(status: number, message: string, fields: FieldErrors = {}) {
+  constructor(status: number, message: string, fields: FieldErrors = {}, problems: OrderProblem[] = []) {
     super(message)
     this.name = 'ApiError'
     this.status = status
     this.fields = fields
+    this.problems = problems
   }
 }
 
@@ -136,12 +182,12 @@ async function request<T>(path: string, { method = 'GET', json, form, signal }: 
   }
 
   if (!res.ok) {
-    const p = (payload ?? {}) as { error?: string; fields?: FieldErrors }
+    const p = (payload ?? {}) as { error?: string; fields?: FieldErrors; problems?: OrderProblem[] }
     // 401 pada /auth/* berarti kredensial salah, bukan sesi habis.
     if (res.status === 401 && sentToken && sentToken === currentToken && !path.startsWith('/auth/')) {
       onUnauthorized?.()
     }
-    throw new ApiError(res.status, p.error ?? `Request failed (${res.status})`, p.fields ?? {})
+    throw new ApiError(res.status, p.error ?? `Request failed (${res.status})`, p.fields ?? {}, p.problems ?? [])
   }
   return payload as T
 }
@@ -180,4 +226,16 @@ export const api = {
   updateItem: (id: number, form: FormData) =>
     request<{ item: Item }>(`/items/${id}`, { method: 'PUT', form }).then((r) => r.item),
   deleteItem: (id: number) => request<void>(`/items/${id}`, { method: 'DELETE' }),
+
+  // Checkout: satu order per penjual. 409 membawa ApiError.problems per baris keranjang.
+  createOrders: (paymentMethod: PaymentMethod, lines: { item_id: number; quantity: number }[]) =>
+    request<{ orders: Order[] }>('/orders', {
+      method: 'POST',
+      json: { payment_method: paymentMethod, items: lines },
+    }).then((r) => r.orders),
+  // 'buyer' = pembelian saya (/me/orders), 'seller' = pesanan masuk ke saya (/me/sales)
+  listOrders: (role: 'buyer' | 'seller', params: Pick<ListParams, 'page' | 'limit'>, signal?: AbortSignal) =>
+    request<OrderPage>(`${role === 'buyer' ? '/me/orders' : '/me/sales'}${listQuery(params)}`, { signal }),
+  setOrderStatus: (id: number, status: 'completed' | 'cancelled') =>
+    request<{ order: Order }>(`/orders/${id}/status`, { method: 'PATCH', json: { status } }).then((r) => r.order),
 }

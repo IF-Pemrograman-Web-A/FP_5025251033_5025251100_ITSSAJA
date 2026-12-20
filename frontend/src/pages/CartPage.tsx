@@ -1,23 +1,89 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
 import { useCart } from '../context/CartContext'
+import { api, ApiError, type OrderProblem, type PaymentMethod } from '../lib/api'
 import { formatRupiah } from '../lib/format'
+import { paymentLabels } from '../components/OrderCard'
 
-const paymentMethods = [
-  { value: 'bank-transfer', label: 'Bank Transfer' },
-  { value: 'qris', label: 'QRIS' },
-  { value: 'cod', label: 'Cash on Delivery' },
-]
+const paymentMethods = (Object.keys(paymentLabels) as PaymentMethod[]).map((value) => ({
+  value,
+  label: paymentLabels[value],
+}))
 
 export default function CartPage() {
-  const { items, totalPrice, setQuantity, removeItem } = useCart()
-  const [payment, setPayment] = useState(paymentMethods[0].value)
+  const navigate = useNavigate()
+  const { user } = useAuth()
+  const { items, totalPrice, setQuantity, removeItem, limitStock, clear } = useCart()
+  const [payment, setPayment] = useState<PaymentMethod>(paymentMethods[0].value)
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState('')
+  const [notices, setNotices] = useState<string[]>([])
+
+  // Server menolak sebagian baris (stok berubah, item dihapus, dsb.): sesuaikan keranjang
+  // dan jelaskan per item, supaya pembeli bisa mencoba lagi tanpa menebak.
+  function applyProblems(problems: OrderProblem[]) {
+    const messages: string[] = []
+    for (const p of problems) {
+      const title = items.find((i) => i.item.id === p.item_id)?.item.title ?? p.title ?? `Item #${p.item_id}`
+      if (p.reason === 'insufficient_stock') {
+        limitStock(p.item_id, p.available)
+        messages.push(
+          p.available < 1
+            ? `${title} is sold out and was removed from your cart.`
+            : `${title}: only ${p.available} left, your quantity was adjusted.`,
+        )
+      } else {
+        removeItem(p.item_id)
+        messages.push(
+          p.reason === 'own_item'
+            ? `${title} is your own item and was removed from your cart.`
+            : `${title} is no longer available and was removed from your cart.`,
+        )
+      }
+    }
+    setNotices(messages)
+  }
+
+  async function handleCheckout() {
+    setSubmitting(true)
+    setError('')
+    setNotices([])
+    try {
+      const orders = await api.createOrders(
+        payment,
+        items.map((i) => ({ item_id: i.item.id, quantity: i.quantity })),
+      )
+      clear()
+      navigate('/orders', { state: { placed: orders.length } })
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 409 && e.problems.length > 0) {
+        applyProblems(e.problems)
+      } else if (e instanceof ApiError && e.status !== 401) {
+        // 401 ditangani global (logout otomatis); selebihnya tampilkan pesan server.
+        setError(e.fields.items ?? e.fields.payment_method ?? e.message)
+      }
+    } finally {
+      setSubmitting(false)
+    }
+  }
 
   return (
     <div className="flex flex-col justify-start">
       <h1 className="text-2xl md:text-4xl font-bold text-blue-800 shrink-0 p-5">Cart Items:</h1>
 
       <div className="flex flex-col justify-start items-center space-y-2 p-3 md:p-5 w-full min-w-0">
+        {notices.length > 0 && (
+          <div role="alert" className="w-full rounded-lg bg-yellow-100 p-3 text-yellow-900 shadow-md">
+            <p className="font-semibold">Your cart was updated. Please review it and try again.</p>
+            <ul className="mt-1 list-disc pl-5 text-sm">
+              {notices.map((n) => (
+                <li key={n}>{n}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         {items.length === 0 ? (
           <div className="bg-white p-6 rounded-lg shadow-md w-full text-center text-gray-600">
             <p>Your cart is empty.</p>
@@ -29,7 +95,11 @@ export default function CartPage() {
           <>
             {items.map(({ item, quantity }) => (
               <div key={item.id} className="bg-white p-4 rounded-lg shadow-md w-full">
-                <h2 className="text-lg font-semibold mb-2">{item.title}</h2>
+                <h2 className="text-lg font-semibold mb-2">
+                  <Link to={`/items/${item.id}`} className="hover:text-blue-700 hover:underline">
+                    {item.title}
+                  </Link>
+                </h2>
                 <p className="text-gray-600 mb-2">
                   Price: {formatRupiah(item.price)} &times; {quantity} = {formatRupiah(item.price * quantity)}
                 </p>
@@ -77,7 +147,7 @@ export default function CartPage() {
                 <h2 className="text-lg font-semibold mb-2">Payment Method:</h2>
                 <select
                   value={payment}
-                  onChange={(e) => setPayment(e.target.value)}
+                  onChange={(e) => setPayment(e.target.value as PaymentMethod)}
                   className="border border-gray-300 rounded-md p-2 bg-white"
                 >
                   {paymentMethods.map((m) => (
@@ -86,19 +156,28 @@ export default function CartPage() {
                     </option>
                   ))}
                 </select>
+                <p className="mt-2 text-sm text-gray-600">
+                  ITSSaja does not process payments. Your choice is sent to the seller, and you settle payment and
+                  delivery with them directly.
+                </p>
               </div>
 
               <h2 className="text-lg font-semibold mb-2">Information:</h2>
               <p className="text-gray-600 mb-2">Total Price: {formatRupiah(totalPrice)}</p>
 
+              {error && (
+                <p role="alert" className="mb-2 text-sm text-red-600">
+                  {error}
+                </p>
+              )}
               <div className="flex justify-end">
                 <button
                   type="button"
-                  disabled
-                  title="Checkout will be available once the backend is ready"
-                  className="bg-blue-500 disabled:opacity-50 text-white font-bold py-2 px-4 rounded-md"
+                  disabled={submitting || !user}
+                  onClick={handleCheckout}
+                  className="bg-blue-500 hover:bg-blue-700 disabled:opacity-50 text-white font-bold py-2 px-4 rounded-md"
                 >
-                  Proceed to Checkout
+                  {submitting ? 'Placing order...' : 'Proceed to Checkout'}
                 </button>
               </div>
             </div>

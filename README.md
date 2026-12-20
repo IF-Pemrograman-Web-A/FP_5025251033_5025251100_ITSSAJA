@@ -52,7 +52,12 @@ Token dikirim lewat header `Authorization: Bearer <token>`.
 | GET | `/api/me/items` | ✔ | Halaman My Items: item milik user yang login |
 | POST | `/api/items` | ✔ | Tambah item. `multipart/form-data`: `title`, `description`, `price`, `stock`, `photo` (opsional; JPEG/PNG/WebP maks 5 MB) |
 | PUT | `/api/items/:id` | ✔ pemilik | Ubah item (field sama; `photo` mengganti, `remove_photo=true` menghapus foto) |
-| DELETE | `/api/items/:id` | ✔ pemilik | Hapus item beserta fotonya |
+| DELETE | `/api/items/:id` | ✔ pemilik | Hapus item beserta fotonya (riwayat order tetap ada) |
+| POST | `/api/orders` | ✔ | Checkout. JSON `{payment_method, items: [{item_id, quantity}]}` → `201 {orders: [...]}` (satu order per penjual). Stok dikurangi atomik; bila ada baris yang gagal, **tidak ada** yang tersimpan dan respons 409 memuat `problems` per item |
+| GET | `/api/me/orders` | ✔ | Pembelian saya. Query: `status`, `page`, `limit` |
+| GET | `/api/me/sales` | ✔ | Pesanan masuk ke saya sebagai penjual (query sama) |
+| GET | `/api/orders/:id` | ✔ pembeli/penjual | Detail order (peserta lain mendapat 404) |
+| PATCH | `/api/orders/:id/status` | ✔ pembeli/penjual | JSON `{status}`: `completed` (hanya penjual) atau `cancelled` (pembeli atau penjual; stok dikembalikan). Hanya dari `pending` |
 
 Bentuk item:
 
@@ -64,9 +69,19 @@ Bentuk item:
 
 `is_owner` adalah "status" item: dihitung backend untuk setiap request (apakah `seller_id` = user yang login), bukan kolom database.
 
+### Order
+
+- Metode pembayaran (`bank-transfer`, `qris`, `cod`) hanya **dicatat**; tidak ada integrasi pembayaran. Pembeli dan penjual menyelesaikannya langsung.
+- Nomor HP lawan transaksi hanya muncul di dalam order (`counterparty.phone`, untuk tombol WhatsApp) dan disembunyikan bila order dibatalkan.
+- Judul dan harga disalin ke order saat dibuat, jadi riwayat tetap benar walau item diubah/dihapus (`item_id` menjadi `null`).
+- Status: `pending` → `completed` (oleh penjual) atau `cancelled` (stok kembali).
+- Kode 409 checkout: `problems[].reason` = `not_found` | `own_item` | `insufficient_stock` (+ `available`).
+
 ## Status
 
-- [x] Frontend: Home, Search, Cart, Login, Register, About (data produk masih sementara)
+- [x] Frontend: Home, Search, Cart, Login, Register, About
 - [x] Backend: auth (register, login, JWT) dan CRUD item dengan upload foto
-- [ ] Hubungkan frontend ke API (login/register, Home, My Items, tambah/edit/hapus item)
-- [ ] Cart & order
+- [x] Frontend terhubung ke API (login/register, Home, Search, My Items, tambah/edit/hapus item)
+- [x] Halaman detail item (`/items/:id`)
+- [x] Checkout, order (pembeli & penjual), pembatalan dengan pengembalian stok (`/orders`)
+- [ ] Kategori (belum diputuskan), integrasi pembayaran (di luar cakupan)

@@ -11,6 +11,7 @@ type Action =
   | { type: 'add'; item: Item }
   | { type: 'setQuantity'; itemId: number; quantity: number }
   | { type: 'remove'; itemId: number }
+  | { type: 'limit'; itemId: number; stock: number }
   | { type: 'clear' }
 
 // Jumlah di keranjang tidak pernah melebihi stok yang diketahui (stok dari data item terakhir).
@@ -36,6 +37,13 @@ function reducer(items: CartItem[], action: Action): CartItem[] {
       )
     case 'remove':
       return items.filter((i) => i.item.id !== action.itemId)
+    case 'limit':
+      // Stok sebenarnya (dari server) lebih kecil dari yang kita kira: sesuaikan, atau buang bila habis.
+      return items.flatMap((i) => {
+        if (i.item.id !== action.itemId) return [i]
+        if (action.stock < 1) return []
+        return [{ item: { ...i.item, stock: action.stock }, quantity: clamp(i.quantity, action.stock) }]
+      })
     case 'clear':
       return []
   }
@@ -48,12 +56,14 @@ interface CartContextValue {
   addItem: (item: Item) => void
   setQuantity: (itemId: number, quantity: number) => void
   removeItem: (itemId: number) => void
+  limitStock: (itemId: number, stock: number) => void
+  clear: () => void
 }
 
 const CartContext = createContext<CartContextValue | null>(null)
 
-// Keranjang masih disimpan di memori dan milik satu user: dikosongkan saat user berganti atau logout.
-// Pada tahap order, diganti endpoint cart di backend.
+// Keranjang disimpan di memori dan milik satu user: dikosongkan saat user berganti atau logout.
+// Server baru "melihat" keranjang saat checkout (POST /api/orders), yang memeriksa stok ulang.
 export function CartProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth()
   const [items, dispatch] = useReducer(reducer, [])
@@ -71,6 +81,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
       addItem: (item) => dispatch({ type: 'add', item }),
       setQuantity: (itemId, quantity) => dispatch({ type: 'setQuantity', itemId, quantity }),
       removeItem: (itemId) => dispatch({ type: 'remove', itemId }),
+      limitStock: (itemId, stock) => dispatch({ type: 'limit', itemId, stock }),
+      clear: () => dispatch({ type: 'clear' }),
     }),
     [items],
   )

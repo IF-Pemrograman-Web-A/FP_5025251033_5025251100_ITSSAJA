@@ -38,6 +38,13 @@ func New(db *gorm.DB, cfg config.Config) *gin.Engine {
 	api.PUT("/items/:id", required, h.UpdateItem)
 	api.DELETE("/items/:id", required, h.DeleteItem)
 
+	// Order: checkout mengurangi stok; pembeli melihat /me/orders, penjual melihat /me/sales.
+	api.POST("/orders", required, h.Checkout)
+	api.GET("/orders/:id", required, h.GetOrder)
+	api.PATCH("/orders/:id/status", required, h.UpdateOrderStatus)
+	api.GET("/me/orders", required, h.MyOrders)
+	api.GET("/me/sales", required, h.MySales)
+
 	r.NoRoute(func(c *gin.Context) {
 		c.JSON(http.StatusNotFound, gin.H{"error": "not found"})
 	})

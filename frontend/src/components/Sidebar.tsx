@@ -40,6 +40,11 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
               My Items
             </NavLink>
           )}
+          {user && (
+            <NavLink to="/orders" className={linkClass}>
+              Orders
+            </NavLink>
+          )}
           <NavLink to="/cart" className={linkClass}>
             Cart{totalItems > 0 ? ` (${totalItems})` : ''}
           </NavLink>
