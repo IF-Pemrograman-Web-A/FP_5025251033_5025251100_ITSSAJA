@@ -1,16 +1,32 @@
 import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, Navigate, useLocation } from 'react-router-dom'
 import FormField from '../components/FormField'
+import { useAuth } from '../context/AuthContext'
+import { ApiError } from '../lib/api'
 
 export default function LoginPage() {
+  const { user, login } = useAuth()
+  const location = useLocation()
+  const from = (location.state as { from?: string } | null)?.from ?? '/'
+
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
-  const [notice, setNotice] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
 
-  function handleSubmit(e: FormEvent) {
+  // Sudah masuk (termasuk tepat setelah login berhasil): kembali ke halaman asal.
+  if (user) return <Navigate to={from} replace />
+
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault()
-    // TODO Tahap 3: POST /api/auth/login, simpan JWT, redirect ke Home.
-    setNotice('Login belum terhubung ke backend.')
+    setBusy(true)
+    setError('')
+    try {
+      await login(username.trim(), password)
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Something went wrong.')
+      setBusy(false)
+    }
   }
 
   return (
@@ -21,13 +37,17 @@ export default function LoginPage() {
           <FormField label="Username" id="username" type="text" autoComplete="username" required value={username} onChange={(e) => setUsername(e.target.value)} />
           <FormField label="Password" id="password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
           <div className="text-sm">
-            <Link to="/register" className="text-blue-500 hover:underline">
+            <Link to="/register" state={location.state} className="text-blue-500 hover:underline">
               Don't have an account? Register
             </Link>
           </div>
-          {notice && <p role="status" className="text-sm text-gray-600">{notice}</p>}
-          <button type="submit" className="w-full bg-blue-500 hover:bg-blue-700 text-white font-bold my-3 py-2 px-4 rounded-md">
-            Login
+          {error && (
+            <p role="alert" className="text-sm text-red-600">
+              {error}
+            </p>
+          )}
+          <button type="submit" disabled={busy} className="w-full bg-blue-500 hover:bg-blue-700 disabled:opacity-60 text-white font-bold my-3 py-2 px-4 rounded-md">
+            {busy ? 'Logging in...' : 'Login'}
           </button>
         </form>
       </div>

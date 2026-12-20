@@ -1,33 +1,43 @@
-import { createContext, useContext, useMemo, useReducer, type ReactNode } from 'react'
-import type { Product } from '../data/products'
+import { createContext, useContext, useEffect, useMemo, useReducer, type ReactNode } from 'react'
+import type { Item } from '../lib/api'
+import { useAuth } from './AuthContext'
 
 export interface CartItem {
-  product: Product
+  item: Item
   quantity: number
 }
 
 type Action =
-  | { type: 'add'; product: Product }
-  | { type: 'setQuantity'; productId: number; quantity: number }
-  | { type: 'remove'; productId: number }
+  | { type: 'add'; item: Item }
+  | { type: 'setQuantity'; itemId: number; quantity: number }
+  | { type: 'remove'; itemId: number }
+  | { type: 'clear' }
+
+// Jumlah di keranjang tidak pernah melebihi stok yang diketahui (stok dari data item terakhir).
+const clamp = (quantity: number, stock: number) => Math.max(1, Math.min(quantity, stock))
 
 function reducer(items: CartItem[], action: Action): CartItem[] {
   switch (action.type) {
     case 'add': {
-      const existing = items.find((i) => i.product.id === action.product.id)
+      if (action.item.stock < 1) return items
+      const existing = items.find((i) => i.item.id === action.item.id)
       if (existing) {
         return items.map((i) =>
-          i.product.id === action.product.id ? { ...i, quantity: i.quantity + 1 } : i,
+          i.item.id === action.item.id
+            ? { item: action.item, quantity: clamp(i.quantity + 1, action.item.stock) }
+            : i,
         )
       }
-      return [...items, { product: action.product, quantity: 1 }]
+      return [...items, { item: action.item, quantity: 1 }]
     }
     case 'setQuantity':
       return items.map((i) =>
-        i.product.id === action.productId ? { ...i, quantity: Math.max(1, action.quantity) } : i,
+        i.item.id === action.itemId ? { ...i, quantity: clamp(action.quantity, i.item.stock) } : i,
       )
     case 'remove':
-      return items.filter((i) => i.product.id !== action.productId)
+      return items.filter((i) => i.item.id !== action.itemId)
+    case 'clear':
+      return []
   }
 }
 
@@ -35,25 +45,32 @@ interface CartContextValue {
   items: CartItem[]
   totalItems: number
   totalPrice: number
-  addItem: (product: Product) => void
-  setQuantity: (productId: number, quantity: number) => void
-  removeItem: (productId: number) => void
+  addItem: (item: Item) => void
+  setQuantity: (itemId: number, quantity: number) => void
+  removeItem: (itemId: number) => void
 }
 
 const CartContext = createContext<CartContextValue | null>(null)
 
-// Keranjang masih disimpan di memori. Pada Tahap 5 diganti endpoint cart di backend.
+// Keranjang masih disimpan di memori dan milik satu user: dikosongkan saat user berganti atau logout.
+// Pada tahap order, diganti endpoint cart di backend.
 export function CartProvider({ children }: { children: ReactNode }) {
+  const { user } = useAuth()
   const [items, dispatch] = useReducer(reducer, [])
+
+  const userId = user?.id ?? null
+  useEffect(() => {
+    dispatch({ type: 'clear' })
+  }, [userId])
 
   const value = useMemo<CartContextValue>(
     () => ({
       items,
       totalItems: items.reduce((sum, i) => sum + i.quantity, 0),
-      totalPrice: items.reduce((sum, i) => sum + i.product.price * i.quantity, 0),
-      addItem: (product) => dispatch({ type: 'add', product }),
-      setQuantity: (productId, quantity) => dispatch({ type: 'setQuantity', productId, quantity }),
-      removeItem: (productId) => dispatch({ type: 'remove', productId }),
+      totalPrice: items.reduce((sum, i) => sum + i.item.price * i.quantity, 0),
+      addItem: (item) => dispatch({ type: 'add', item }),
+      setQuantity: (itemId, quantity) => dispatch({ type: 'setQuantity', itemId, quantity }),
+      removeItem: (itemId) => dispatch({ type: 'remove', itemId }),
     }),
     [items],
   )

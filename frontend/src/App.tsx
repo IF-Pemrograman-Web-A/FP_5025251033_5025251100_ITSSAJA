@@ -7,7 +7,10 @@ import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import AboutPage from './pages/AboutPage'
 import NotFoundPage from './pages/NotFoundPage'
-import PhotoBackdrop from './components/PhotoBackDrop'
+import MyItemsPage from './pages/MyItemsPage'
+import ItemFormPage from './pages/ItemFormPage'
+import ProtectedRoute from './components/ProtectedRoute'
+import PhotoBackdrop from './components/PhotoBackdrop'
 
 export default function App() {
   return (
@@ -19,6 +22,11 @@ export default function App() {
           <Route path="cart" element={<CartPage />} />
           <Route path="login" element={<LoginPage />} />
           <Route path="register" element={<RegisterPage />} />
+          <Route element={<ProtectedRoute />}>
+            <Route path="my-items" element={<MyItemsPage />} />
+            <Route path="my-items/new" element={<ItemFormPage />} />
+            <Route path="my-items/:id/edit" element={<ItemFormPage />} />
+          </Route>
           <Route path="about" element={<AboutPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>

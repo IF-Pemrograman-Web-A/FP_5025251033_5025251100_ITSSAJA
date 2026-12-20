@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
 import { useCart } from '../context/CartContext'
 
 interface SidebarProps {
@@ -11,6 +12,7 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
 
 export default function Sidebar({ open, onClose }: SidebarProps) {
   const { totalItems } = useCart()
+  const { user } = useAuth()
 
   return (
     <>
@@ -33,6 +35,11 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
           <NavLink to="/about" className={linkClass}>
             About
           </NavLink>
+          {user && (
+            <NavLink to="/my-items" className={linkClass}>
+              My Items
+            </NavLink>
+          )}
           <NavLink to="/cart" className={linkClass}>
             Cart{totalItems > 0 ? ` (${totalItems})` : ''}
           </NavLink>

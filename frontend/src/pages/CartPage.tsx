@@ -27,25 +27,25 @@ export default function CartPage() {
           </div>
         ) : (
           <>
-            {items.map(({ product, quantity }) => (
-              <div key={product.id} className="bg-white p-4 rounded-lg shadow-md w-full">
-                <h2 className="text-lg font-semibold mb-2">{product.name}</h2>
+            {items.map(({ item, quantity }) => (
+              <div key={item.id} className="bg-white p-4 rounded-lg shadow-md w-full">
+                <h2 className="text-lg font-semibold mb-2">{item.title}</h2>
                 <p className="text-gray-600 mb-2">
-                  Price: {formatRupiah(product.price)} &times; {quantity} = {formatRupiah(product.price * quantity)}
+                  Price: {formatRupiah(item.price)} &times; {quantity} = {formatRupiah(item.price * quantity)}
                 </p>
                 <div className="flex justify-end items-center">
                   <button
                     type="button"
-                    onClick={() => removeItem(product.id)}
+                    onClick={() => removeItem(item.id)}
                     className="bg-red-500 hover:bg-red-700 text-white font-bold py-1 px-3 rounded-md"
                   >
                     Remove
                   </button>
                   <button
                     type="button"
-                    aria-label={`Decrease quantity of ${product.name}`}
+                    aria-label={`Decrease quantity of ${item.title}`}
                     disabled={quantity <= 1}
-                    onClick={() => setQuantity(product.id, quantity - 1)}
+                    onClick={() => setQuantity(item.id, quantity - 1)}
                     className="bg-gray-500 hover:bg-gray-700 disabled:opacity-40 disabled:hover:bg-gray-500 text-white font-bold py-1 px-3 rounded-md ml-2"
                   >
                     -
@@ -53,16 +53,18 @@ export default function CartPage() {
                   <input
                     type="number"
                     min={1}
+                    max={item.stock}
                     value={quantity}
-                    aria-label={`Quantity of ${product.name}`}
-                    onChange={(e) => setQuantity(product.id, Number(e.target.value) || 1)}
+                    aria-label={`Quantity of ${item.title}`}
+                    onChange={(e) => setQuantity(item.id, Number(e.target.value) || 1)}
                     className="border border-gray-300 rounded-md p-1 ml-2 w-16 bg-white"
                   />
                   <button
                     type="button"
-                    aria-label={`Increase quantity of ${product.name}`}
-                    onClick={() => setQuantity(product.id, quantity + 1)}
-                    className="bg-gray-500 hover:bg-gray-700 text-white font-bold py-1 px-3 rounded-md ml-2"
+                    aria-label={`Increase quantity of ${item.title}`}
+                    disabled={quantity >= item.stock}
+                    onClick={() => setQuantity(item.id, quantity + 1)}
+                    className="bg-gray-500 hover:bg-gray-700 disabled:opacity-40 disabled:hover:bg-gray-500 text-white font-bold py-1 px-3 rounded-md ml-2"
                   >
                     +
                   </button>

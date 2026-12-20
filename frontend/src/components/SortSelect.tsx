@@ -1,4 +1,5 @@
-import { sortOptions, type SortKey } from '../lib/products'
+import type { SortKey } from '../lib/api'
+import { sortOptions } from '../lib/products'
 
 interface SortSelectProps {
   value: SortKey

@@ -9,7 +9,7 @@ export default defineConfig({
     port: 5173,
     // Semua request /api diteruskan ke backend Go (Tahap 2) sehingga tidak perlu CORS saat dev.
     proxy: {
-      '/api': 'http://localhost:8080',
+      '/api': 'http://localhost:18080',
     },
   },
 })

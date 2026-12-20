@@ -1,5 +1,6 @@
-import { useState, type FormEvent } from 'react'
+import { startTransition, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
 import { useCart } from '../context/CartContext'
 
 interface HeaderProps {
@@ -12,6 +13,7 @@ export default function Header({ menuOpen, onToggleMenu }: HeaderProps) {
   const [params] = useSearchParams()
   const [query, setQuery] = useState(params.get('q') ?? '')
   const { totalItems } = useCart()
+  const { user, ready, logout } = useAuth()
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault()
@@ -66,12 +68,37 @@ export default function Header({ menuOpen, onToggleMenu }: HeaderProps) {
           )}
         </Link>
 
-        <Link
-          to="/login"
-          className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-3 md:px-4 rounded-2xl"
-        >
-          Login
-        </Link>
+        {user ? (
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="hidden sm:inline max-w-32 truncate font-semibold text-blue-800" title={user.name}>
+              {user.name}
+            </span>
+            <button
+              type="button"
+              onClick={() =>
+                // Satu transisi: pindah ke Home dan keluar dirender bersamaan, sehingga rute terlindungi
+                // (mis. /my-items) tidak sempat mengalihkan ke /login lebih dulu.
+                startTransition(() => {
+                  navigate('/')
+                  logout()
+                })
+              }
+              className="bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-3 md:px-4 rounded-2xl"
+            >
+              Logout
+            </button>
+          </div>
+        ) : (
+          // Selama sesi tersimpan dipulihkan, jangan berkedip menampilkan tombol Login.
+          ready && (
+            <Link
+              to="/login"
+              className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-3 md:px-4 rounded-2xl"
+            >
+              Login
+            </Link>
+          )
+        )}
       </div>
     </header>
   )
