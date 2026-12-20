@@ -2,9 +2,9 @@
   "name": "fp_5025251033_5025251100_itssaja",
   "version": "1.0.0",
   "description": "E-commerce platform initially build by ITS student to solve ITS student commercial problems",
-  "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+  "dev": "tailwindcss -i ./input.css -o ./output.css --watch",
+  "build": "tailwindcss -i ./input.css -o ./output.css --minify"
   },
   "repository": {
     "type": "git",
