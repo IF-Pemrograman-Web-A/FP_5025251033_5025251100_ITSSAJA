@@ -21,7 +21,7 @@ import (
 
 func main() {
 	_ = godotenv.Load()
-	_ = godotenv.Load("../../itssaja.env") // cPanel: di luar public_html 
+	_ = godotenv.Load("../../itssaja.env") 
 
 	cfg, err := config.Load()
 	if err != nil {
@@ -32,7 +32,6 @@ func main() {
 	if err != nil {
 		log.Fatalf("%v", err)
 	}
-	// cPanel menjalankan binary ini sebagai CGI: stdout hanya untuk respons.
 	if os.Getenv("GATEWAY_INTERFACE") != "" {
 		gin.SetMode(gin.ReleaseMode)
 		gin.DefaultWriter = os.Stderr

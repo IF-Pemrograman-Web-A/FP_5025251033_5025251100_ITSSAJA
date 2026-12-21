@@ -1,0 +1,1981 @@
+{
+  "info": {
+    "_postman_id": "0228d83d-bbbb-43f7-9311-1e1dfecfbdae",
+    "name": "ITSSaja API",
+    "description": "Jalankan seluruh koleksi berurutan (Run collection). Ubah variabel baseUrl bila perlu. Untuk request dengan foto, pilih tests/postman/foto.png.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Health",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ],
+                "id": "2dd79ee8-a57b-464b-804d-00ad0169b198"
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('run', String(Date.now()).slice(-9));"
+                ],
+                "id": "7e0222b1-8b93-4ebb-bd31-005aacdc1599"
+              }
+            }
+          ],
+          "id": "95a36be2-98e5-43c0-ab93-bf5c3ab9ba9d",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "health"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register seller",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('sellerToken', pm.response.json().token);"
+                ],
+                "id": "c9b26775-d770-449f-b752-feef75ae8377"
+              }
+            }
+          ],
+          "id": "4767f2c7-57fc-4f86-8078-315a1d646163",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Seller\",\n  \"username\": \"seller{{run}}\",\n  \"phone\": \"081234567890\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register buyer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('buyerToken', pm.response.json().token);"
+                ],
+                "id": "6650232d-a8b6-405b-8691-7b2f8a3e8320"
+              }
+            }
+          ],
+          "id": "b6555662-b7c5-4975-ab95-69e283b960b2",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Buyer\",\n  \"username\": \"buyer{{run}}\",\n  \"phone\": \"081234567890\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login seller",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('sellerToken', pm.response.json().token);"
+                ],
+                "id": "99c55b4a-7b9b-4430-a31d-4a661a16d324"
+              }
+            }
+          ],
+          "id": "ff8e04c3-ff9d-44e2-8c32-5143b2f28235",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"seller{{run}}\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login salah password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 401', () => pm.response.to.have.status(401));"
+                ],
+                "id": "f85ab4ff-1d3f-4a5f-a201-87de38140dc0"
+              }
+            }
+          ],
+          "id": "1a4eb5d2-385d-4121-b782-8589986ca576",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"seller{{run}}\",\n  \"password\": \"salah-salah\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Me",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('username benar', () => pm.expect(pm.response.json().user.username.startsWith('seller')).to.be.true);"
+                ],
+                "id": "5bc8b032-a99d-458f-8e2b-0fd3583ab70d"
+              }
+            }
+          ],
+          "id": "6121f14c-de29-4e04-aa24-3d7a55b8f22c",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{sellerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Me tanpa token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 401', () => pm.response.to.have.status(401));"
+                ],
+                "id": "d98aa808-25e5-414c-b053-98c2a628fb22"
+              }
+            }
+          ],
+          "id": "6ca190d4-105f-4c05-b73c-4a2f573c7784",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "id": "26535b72-b1cd-4a53-a20b-b4664a4bae42"
+    },
+    {
+      "name": "Kategori (Admin)",
+      "item": [
+        {
+          "name": "Daftar kategori",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('ada kategori bawaan', () => pm.expect(pm.response.json().categories.some(c => c.value === 'others')).to.be.true);"
+                ],
+                "id": "e6e61b4e-09a0-48d1-92b7-874a5e6d65dc"
+              }
+            }
+          ],
+          "id": "85792d54-a006-49be-af8c-c2068123cbde",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "categories"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Tambah kategori",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('categoryId', pm.response.json().category.id);",
+                  "pm.collectionVariables.set('categorySlug', pm.response.json().category.value);"
+                ],
+                "id": "ad72a5ae-cea5-4aa2-bf93-ffb617981d54"
+              }
+            }
+          ],
+          "id": "ad480549-42eb-41ee-a392-090f073e35f3",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{sellerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman {{run}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "categories"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Tambah nama ganda",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 409', () => pm.response.to.have.status(409));"
+                ],
+                "id": "5430b7c3-a5a4-4869-afcb-a5f6fab1ba3f"
+              }
+            }
+          ],
+          "id": "1b301bd5-6c60-45ee-b31f-70d117b33aa2",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{sellerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"postman {{run}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "categories"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ubah kategori",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('slug tetap', () => pm.expect(pm.response.json().category.value === pm.collectionVariables.get('categorySlug')).to.be.true);"
+                ],
+                "id": "a77d230f-aec9-4c3b-bf8d-2526d09d7416"
+              }
+            }
+          ],
+          "id": "40083528-6cad-40e9-80a5-1ce715be507a",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{sellerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman baru {{run}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/categories/{{categoryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "categories",
+                "{{categoryId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ubah oleh user lain",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', () => pm.response.to.have.status(403));"
+                ],
+                "id": "65f8a7d0-3156-4db4-8c61-f5e471e3d92b"
+              }
+            }
+          ],
+          "id": "def812b6-4155-4c7d-bcb7-b82b2fbafb18",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{buyerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dibajak {{run}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/categories/{{categoryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "categories",
+                "{{categoryId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "id": "8fd28e3f-fc4d-4672-89d1-acd278cbba85"
+    },
+    {
+      "name": "Produk (Admin)",
+      "item": [
+        {
+          "name": "Tambah produk dengan foto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('productId', pm.response.json().item.id);",
+                  "pm.collectionVariables.set('photoUrl', pm.response.json().item.photo_url);",
+                  "pm.test('foto tersimpan', () => pm.expect(pm.response.json().item.photo_url.startsWith('/api/uploads/')).to.be.true);"
+                ],
+                "id": "4352594f-1dd2-4ec5-91aa-ad6d5e1b1e36"
+              }
+            }
+          ],
+          "id": "f00a6e8f-79f0-436f-a4ff-130ac2b804a1",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{sellerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "type": "text",
+                  "value": "Produk {{run}}"
+                },
+                {
+                  "key": "description",
+                  "type": "text",
+                  "value": "Dibuat oleh Postman"
+                },
+                {
+                  "key": "category",
+                  "type": "text",
+                  "value": "{{categorySlug}}"
+                },
+                {
+                  "key": "price",
+                  "type": "text",
+                  "value": "25000"
+                },
+                {
+                  "key": "stock",
+                  "type": "text",
+                  "value": "5"
+                },
+                {
+                  "key": "client_ref",
+                  "type": "text",
+                  "value": "pm-{{run}}"
+                },
+                {
+                  "key": "photo",
+                  "type": "file",
+                  "src": [
+                    "foto.png"
+                  ]
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Kirim ulang client_ref (sinkron offline)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('tidak duplikat', () => pm.expect(pm.response.json().item.id === pm.collectionVariables.get('productId')).to.be.true);"
+                ],
+                "id": "7eb24569-10c8-4249-a7dc-f92136d0ec8a"
+              }
+            }
+          ],
+          "id": "76c51c81-cafa-4f00-a856-862cfd1b0cf4",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{sellerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "type": "text",
+                  "value": "Produk {{run}}"
+                },
+                {
+                  "key": "description",
+                  "type": "text",
+                  "value": "Dibuat oleh Postman"
+                },
+                {
+                  "key": "category",
+                  "type": "text",
+                  "value": "{{categorySlug}}"
+                },
+                {
+                  "key": "price",
+                  "type": "text",
+                  "value": "25000"
+                },
+                {
+                  "key": "stock",
+                  "type": "text",
+                  "value": "5"
+                },
+                {
+                  "key": "client_ref",
+                  "type": "text",
+                  "value": "pm-{{run}}"
+                },
+                {
+                  "key": "photo",
+                  "type": "file",
+                  "src": [
+                    "foto.png"
+                  ]
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Tambah produk tidak valid",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 422', () => pm.response.to.have.status(422));",
+                  "pm.test('galat per kolom', () => pm.expect(pm.response.json().fields.category !== undefined && pm.response.json().fields.price !== undefined).to.be.true);"
+                ],
+                "id": "d308085c-389d-4dd4-8bed-0407431e5873"
+              }
+            }
+          ],
+          "id": "40004dc1-cfda-4c1b-8cfb-8bcc45c11294",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{sellerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "category",
+                  "type": "text",
+                  "value": "tidak-ada"
+                },
+                {
+                  "key": "price",
+                  "type": "text",
+                  "value": "-1"
+                },
+                {
+                  "key": "stock",
+                  "type": "text",
+                  "value": "x"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ubah produk",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('harga berubah', () => pm.expect(pm.response.json().item.price === 30000).to.be.true);"
+                ],
+                "id": "e36c10ea-e681-42e9-906a-464f1643f35e"
+              }
+            }
+          ],
+          "id": "57c98262-e5ae-41ab-ae90-cdf5198d11d4",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{sellerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "type": "text",
+                  "value": "Produk {{run}} v2"
+                },
+                {
+                  "key": "category",
+                  "type": "text",
+                  "value": "{{categorySlug}}"
+                },
+                {
+                  "key": "price",
+                  "type": "text",
+                  "value": "30000"
+                },
+                {
+                  "key": "stock",
+                  "type": "text",
+                  "value": "5"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/items/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "{{productId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ubah produk user lain",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', () => pm.response.to.have.status(403));"
+                ],
+                "id": "77419907-e9dd-4abb-8fab-92fecc28c9f7"
+              }
+            }
+          ],
+          "id": "1f6730ef-4889-4d71-83ce-b4180feadfb1",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{buyerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "type": "text",
+                  "value": "x"
+                },
+                {
+                  "key": "category",
+                  "type": "text",
+                  "value": "others"
+                },
+                {
+                  "key": "price",
+                  "type": "text",
+                  "value": "1"
+                },
+                {
+                  "key": "stock",
+                  "type": "text",
+                  "value": "1"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/items/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "{{productId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Produk saya",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('1 produk', () => pm.expect(pm.response.json().total === 1).to.be.true);"
+                ],
+                "id": "27c88ea3-07f4-4186-adcf-8b9fb93e8e42"
+              }
+            }
+          ],
+          "id": "007fb265-3504-4ace-a337-26e864251daf",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{sellerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/me/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "me",
+                "items"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Hapus kategori yang dipakai",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 409', () => pm.response.to.have.status(409));"
+                ],
+                "id": "24f72e7b-d444-4196-8725-69de6679cb44"
+              }
+            }
+          ],
+          "id": "4ad44721-377f-442e-95e4-c736a27dfc5b",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{sellerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/categories/{{categoryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "categories",
+                "{{categoryId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "id": "650bbb5b-bc67-457b-b716-05cc406cdd5e"
+    },
+    {
+      "name": "Katalog",
+      "item": [
+        {
+          "name": "Cari + filter kategori + harga",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('produk ditemukan', () => pm.expect(pm.response.json().data.some(i => i.id === pm.collectionVariables.get('productId'))).to.be.true);"
+                ],
+                "id": "a75959d9-eb87-473f-9bea-34bdfe090f3b"
+              }
+            }
+          ],
+          "id": "a2969d31-74bd-475e-955c-d9ece401975d",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/items?q=Produk%20{{run}}&category={{categorySlug}}&min_price=1000&max_price=50000&sort=price-asc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "Produk%20{{run}}"
+                },
+                {
+                  "key": "category",
+                  "value": "{{categorySlug}}"
+                },
+                {
+                  "key": "min_price",
+                  "value": "1000"
+                },
+                {
+                  "key": "max_price",
+                  "value": "50000"
+                },
+                {
+                  "key": "sort",
+                  "value": "price-asc"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Filter di luar rentang harga",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('kosong', () => pm.expect(pm.response.json().total === 0).to.be.true);"
+                ],
+                "id": "11867292-8126-41f9-9816-4e47b2d26c38"
+              }
+            }
+          ],
+          "id": "255b2db3-33e0-48dc-805c-3317ca4aa1e4",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/items?q=Produk%20{{run}}&max_price=1000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "Produk%20{{run}}"
+                },
+                {
+                  "key": "max_price",
+                  "value": "1000"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Detail produk",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ],
+                "id": "84a5e378-8fb7-4603-9aa6-41b6ae8f60e1"
+              }
+            }
+          ],
+          "id": "5faa42d2-c8a0-4bb6-96e9-e493a04f68c9",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/items/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "{{productId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "id": "abf2dfe9-f41c-4b1f-82b4-98057b152c14"
+    },
+    {
+      "name": "Keranjang (Pembeli)",
+      "item": [
+        {
+          "name": "Tambah ke keranjang",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ],
+                "id": "8c605cba-1d78-4f62-822a-d08e12a90461"
+              }
+            }
+          ],
+          "id": "7f0547d4-bfe2-4050-bce4-a0f2904c094d",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{buyerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"item_id\": {{productId}},\n  \"quantity\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/me/cart/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "me",
+                "cart",
+                "items"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ubah jumlah (dipotong ke stok)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('jumlah = stok', () => pm.expect(pm.response.json().items[0].quantity === 5).to.be.true);"
+                ],
+                "id": "3f753322-650a-4a2a-bfda-2701e71e115c"
+              }
+            }
+          ],
+          "id": "07a4d0cf-41b5-4d02-8bfb-95e3c18c6104",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{buyerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 99\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/me/cart/items/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "me",
+                "cart",
+                "items",
+                "{{productId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Hapus dari keranjang",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('kosong', () => pm.expect(pm.response.json().items.length === 0).to.be.true);"
+                ],
+                "id": "4fec605f-442b-416e-8294-833a6a55aa9f"
+              }
+            }
+          ],
+          "id": "2e5a114e-5cd7-42d1-bbf9-b21b98730440",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{buyerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/me/cart/items/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "me",
+                "cart",
+                "items",
+                "{{productId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Isi lagi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ],
+                "id": "fc21eece-8adc-4db1-a64e-f26c848ea591"
+              }
+            }
+          ],
+          "id": "f8685bfb-0fbc-4043-85e1-eeb0c73240e5",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{buyerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 2\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/me/cart/items/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "me",
+                "cart",
+                "items",
+                "{{productId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Lihat keranjang",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('1 baris', () => pm.expect(pm.response.json().items.length === 1).to.be.true);"
+                ],
+                "id": "42de5b74-2e15-4774-b661-80729cf4cb3b"
+              }
+            }
+          ],
+          "id": "4a5dd318-21a6-4814-8a13-cfc085c2f703",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{buyerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/me/cart",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "me",
+                "cart"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Produk sendiri ditolak",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 409', () => pm.response.to.have.status(409));"
+                ],
+                "id": "ce65f497-0c27-409f-a351-70b3d81a4a1a"
+              }
+            }
+          ],
+          "id": "9fadb6f0-7784-46e2-8a0b-45d316a7ca7b",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{sellerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/me/cart/items/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "me",
+                "cart",
+                "items",
+                "{{productId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "id": "375e4a8f-42b0-4659-9078-72fbc22b10ed"
+    },
+    {
+      "name": "Pesanan",
+      "item": [
+        {
+          "name": "Checkout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('orderId', pm.response.json().orders[0].id);",
+                  "pm.test('status pending', () => pm.expect(pm.response.json().orders[0].status === 'pending').to.be.true);"
+                ],
+                "id": "5542c49c-f9b9-4be9-80e9-59186cda3082"
+              }
+            }
+          ],
+          "id": "0b29c133-e86d-49e9-8fae-ea3fcf4d830f",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{buyerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"payment_method\": \"qris\",\n  \"items\": [{ \"item_id\": {{productId}}, \"quantity\": 2 }]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Stok belum berkurang saat pending",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('stok 5', () => pm.expect(pm.response.json().item.stock === 5).to.be.true);"
+                ],
+                "id": "fbe2d0a2-2023-464f-8804-745f1257cf5d"
+              }
+            }
+          ],
+          "id": "74d6d52c-d794-499c-b726-6ed393fdffcd",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/items/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "{{productId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Bayar (simulasi)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('paid', () => pm.expect(pm.response.json().order.status === 'paid').to.be.true);"
+                ],
+                "id": "da4ce276-c73a-4019-befa-99440eb3b937"
+              }
+            }
+          ],
+          "id": "84885860-e6e1-4eaf-9e18-72f5faa42b20",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{buyerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"paid\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderId}}",
+                "status"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Stok berkurang setelah dibayar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('stok 3', () => pm.expect(pm.response.json().item.stock === 3).to.be.true);"
+                ],
+                "id": "11beffd5-4533-4b2f-b68a-d7c98014ead4"
+              }
+            }
+          ],
+          "id": "d12c5347-f449-49de-8366-542d35b8806e",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/items/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "{{productId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Detail pesanan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ],
+                "id": "5bc83538-a820-4da0-948f-88d3f84cda3a"
+              }
+            }
+          ],
+          "id": "efb19290-c883-47d2-9a43-2e6b95f438f9",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{buyerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Riwayat pembeli",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('ada', () => pm.expect(pm.response.json().total === 1).to.be.true);"
+                ],
+                "id": "afa04b7d-24de-4e57-8209-90d729a6bb0a"
+              }
+            }
+          ],
+          "id": "d5172091-1385-4d8c-aeae-3797cf805725",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{buyerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/me/orders?status=paid",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "me",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "paid"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Pesanan masuk (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('ada', () => pm.expect(pm.response.json().total === 1).to.be.true);"
+                ],
+                "id": "3b8710ef-a857-48cb-8753-6e6d52636ebb"
+              }
+            }
+          ],
+          "id": "b31c2c9f-b72d-46aa-b8f3-b79f7b717385",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{sellerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/me/sales",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "me",
+                "sales"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Selesaikan (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ],
+                "id": "76bff34d-6b34-45c1-9bc3-1678b3be659d"
+              }
+            }
+          ],
+          "id": "f7d4b8e6-1f11-4239-8fb9-e73455270e4f",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{sellerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"completed\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderId}}",
+                "status"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "id": "b2aba02c-a792-42cd-9b01-ff417e00d8e6"
+    },
+    {
+      "name": "Bersih-bersih",
+      "item": [
+        {
+          "name": "Kosongkan keranjang",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ],
+                "id": "61a3ee4f-1019-4af8-8b5c-9c2ad1ea7847"
+              }
+            }
+          ],
+          "id": "ee8138c5-a781-4fdb-a43c-6e46e0efa3ed",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{buyerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/me/cart",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "me",
+                "cart"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Hapus produk",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 204', () => pm.response.to.have.status(204));"
+                ],
+                "id": "f3587c0a-27a1-44d5-af69-c44c7d0a01c9"
+              }
+            }
+          ],
+          "id": "5edf8461-4adc-41ca-a92f-d50040a24fbe",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{sellerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/items/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "{{productId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Hapus kategori",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 204', () => pm.response.to.have.status(204));"
+                ],
+                "id": "fefaaf7f-2ef1-4b73-98eb-f306e34992d3"
+              }
+            }
+          ],
+          "id": "5ae8c806-0504-4e4e-b558-10554951c888",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{sellerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/categories/{{categoryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "categories",
+                "{{categoryId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "id": "3c6fc3a8-b839-42c5-9afb-1f0c2a831a2e"
+    }
+  ],
+  "variable": [
+    {
+      "id": "e100456f-b751-43b9-9bdb-130727305b19",
+      "key": "baseUrl",
+      "value": "http://localhost:18080"
+    }
+  ]
+}
