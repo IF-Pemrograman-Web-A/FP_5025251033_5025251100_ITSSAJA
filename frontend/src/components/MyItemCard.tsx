@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { api, ApiError, type Item } from '../lib/api'
 import { formatRupiah } from '../lib/format'
 import { ItemPhoto } from './ProductCard'
+import CategoryBadge from './CategoryBadge'
 
 interface MyItemCardProps {
   item: Item
@@ -37,12 +38,15 @@ export default function MyItemCard({ item, onDeleted }: MyItemCardProps) {
       <ItemPhoto item={item} />
       <h2 className="text-lg font-semibold mt-2 break-words">{item.title}</h2>
       <p className="text-gray-600">{formatRupiah(item.price)}</p>
-      <p className="text-xs text-gray-500 mt-1">{item.stock < 1 ? 'Sold out' : `Stock: ${item.stock}`}</p>
+      <div className="mt-1">
+        <CategoryBadge item={item} />
+      </div>
+      <p className="text-xs text-gray-600 mt-1">{item.stock < 1 ? 'Sold out' : `Stock: ${item.stock}`}</p>
       {item.description && <p className="text-sm text-gray-600 mt-2 line-clamp-3 break-words">{item.description}</p>}
 
       <div className="mt-auto pt-3 space-y-2">
         {error && (
-          <p role="alert" className="text-sm text-red-600">
+          <p role="alert" className="text-sm text-red-700">
             {error}
           </p>
         )}
@@ -54,13 +58,14 @@ export default function MyItemCard({ item, onDeleted }: MyItemCardProps) {
                 type="button"
                 disabled={busy}
                 onClick={handleDelete}
-                className="flex-1 bg-red-500 hover:bg-red-700 disabled:opacity-60 text-white font-bold py-2 px-3 rounded-md"
+                className="flex-1 bg-red-600 hover:bg-red-800 disabled:opacity-60 text-white font-bold py-2 px-3 rounded-md"
               >
                 {busy ? 'Deleting...' : 'Yes, delete'}
               </button>
               <button
                 type="button"
                 disabled={busy}
+                autoFocus
                 onClick={() => setConfirming(false)}
                 className="flex-1 bg-gray-300 hover:bg-gray-400 disabled:opacity-60 font-bold py-2 px-3 rounded-md"
               >
@@ -72,14 +77,14 @@ export default function MyItemCard({ item, onDeleted }: MyItemCardProps) {
           <div className="flex gap-2">
             <Link
               to={`/my-items/${item.id}/edit`}
-              className="flex-1 text-center bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-3 rounded-md"
+              className="flex-1 text-center bg-blue-600 hover:bg-blue-800 text-white font-bold py-2 px-3 rounded-md"
             >
               Edit
             </Link>
             <button
               type="button"
               onClick={() => setConfirming(true)}
-              className="flex-1 bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-3 rounded-md"
+              className="flex-1 bg-red-600 hover:bg-red-800 text-white font-bold py-2 px-3 rounded-md"
             >
               Delete
             </button>

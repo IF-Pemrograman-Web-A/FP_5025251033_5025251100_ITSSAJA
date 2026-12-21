@@ -13,11 +13,21 @@ export interface Seller {
   name: string
 }
 
+export interface Category {
+  id: number
+  editable: boolean // true bila dibuat oleh user ini
+  product_count: number
+  value: string // slug, mis. 'electronics' (dikirim ke API)
+  label: string // tampilan, mis. 'Electronics & Gadgets'
+}
+
 export interface Item {
   id: number
   title: string
   description: string
   photo_url: string // '' bila tidak ada foto
+  category: string // slug; lihat GET /api/categories
+  category_label: string
   price: number // Rupiah, bilangan bulat
   stock: number
   is_owner: boolean // "status": true bila item milik user yang sedang login
@@ -32,10 +42,16 @@ export interface ItemPage {
   total: number
 }
 
+/** Satu baris keranjang. item berisi harga dan stok TERKINI dari server. */
+export interface CartLine {
+  item: Item
+  quantity: number
+}
+
 export type FieldErrors = Record<string, string>
 
 export type PaymentMethod = 'bank-transfer' | 'qris' | 'cod'
-export type OrderStatus = 'pending' | 'completed' | 'cancelled'
+export type OrderStatus = 'pending' | 'paid' | 'completed' | 'cancelled'
 
 export interface OrderLine {
   item_id: number | null // null bila item sudah dihapus penjual
@@ -82,6 +98,9 @@ export type SortKey = 'newest' | 'price-asc' | 'price-desc' | 'name-asc' | 'name
 
 export interface ListParams {
   q?: string
+  minPrice?: string
+  maxPrice?: string
+  category?: string // slug; kosong/undefined = semua kategori
   sort?: SortKey
   page?: number
   limit?: number
@@ -107,6 +126,9 @@ export class ApiError extends Error {
     this.problems = problems
   }
 }
+
+/** Server tidak terjangkau (offline atau gateway): perubahan boleh diantrekan. */
+export const isUnreachable = (e: unknown) => e instanceof ApiError && [0, 502, 503, 504].includes(e.status)
 
 export const isAbort = (e: unknown) => e instanceof DOMException && e.name === 'AbortError'
 
@@ -192,9 +214,12 @@ async function request<T>(path: string, { method = 'GET', json, form, signal }: 
   return payload as T
 }
 
-function listQuery({ q, sort, page, limit }: ListParams): string {
+function listQuery({ q, category, sort, page, limit, minPrice, maxPrice }: ListParams): string {
   const sp = new URLSearchParams()
   if (q) sp.set('q', q)
+  if (category) sp.set('category', category)
+  if (minPrice) sp.set('min_price', minPrice)
+  if (maxPrice) sp.set('max_price', maxPrice)
   if (sort) sp.set('sort', sort)
   if (page) sp.set('page', String(page))
   if (limit) sp.set('limit', String(limit))
@@ -215,6 +240,13 @@ export const api = {
     request<AuthResponse>('/auth/login', { method: 'POST', json: { username, password } }),
   me: (signal?: AbortSignal) => request<{ user: User }>('/me', { signal }).then((r) => r.user),
 
+  listCategories: (signal?: AbortSignal) =>
+    request<{ categories: Category[] }>('/categories', { signal }).then((r) => r.categories),
+
+  createCategory: (name: string) => request<unknown>('/categories', { method: 'POST', json: { name } }),
+  updateCategory: (id: number, name: string) => request<unknown>(`/categories/${id}`, { method: 'PUT', json: { name } }),
+  deleteCategory: (id: number) => request<void>(`/categories/${id}`, { method: 'DELETE' }),
+
   listItems: (params: ListParams, signal?: AbortSignal) =>
     request<ItemPage>(`/items${listQuery(params)}`, { signal }),
   listMyItems: (params: ListParams, signal?: AbortSignal) =>
@@ -227,6 +259,15 @@ export const api = {
     request<{ item: Item }>(`/items/${id}`, { method: 'PUT', form }).then((r) => r.item),
   deleteItem: (id: number) => request<void>(`/items/${id}`, { method: 'DELETE' }),
 
+  // Keranjang (tersimpan di server). Setiap perubahan mengembalikan keranjang lengkap terbaru.
+  getCart: (signal?: AbortSignal) => request<{ items: CartLine[] }>('/me/cart', { signal }),
+  addToCart: (itemId: number, quantity = 1) =>
+    request<{ items: CartLine[] }>('/me/cart/items', { method: 'POST', json: { item_id: itemId, quantity } }),
+  setCartQuantity: (itemId: number, quantity: number) =>
+    request<{ items: CartLine[] }>(`/me/cart/items/${itemId}`, { method: 'PUT', json: { quantity } }),
+  removeFromCart: (itemId: number) => request<{ items: CartLine[] }>(`/me/cart/items/${itemId}`, { method: 'DELETE' }),
+  clearCart: () => request<{ items: CartLine[] }>('/me/cart', { method: 'DELETE' }),
+
   // Checkout: satu order per penjual. 409 membawa ApiError.problems per baris keranjang.
   createOrders: (paymentMethod: PaymentMethod, lines: { item_id: number; quantity: number }[]) =>
     request<{ orders: Order[] }>('/orders', {
@@ -236,6 +277,6 @@ export const api = {
   // 'buyer' = pembelian saya (/me/orders), 'seller' = pesanan masuk ke saya (/me/sales)
   listOrders: (role: 'buyer' | 'seller', params: Pick<ListParams, 'page' | 'limit'>, signal?: AbortSignal) =>
     request<OrderPage>(`${role === 'buyer' ? '/me/orders' : '/me/sales'}${listQuery(params)}`, { signal }),
-  setOrderStatus: (id: number, status: 'completed' | 'cancelled') =>
+  setOrderStatus: (id: number, status: 'paid' | 'completed' | 'cancelled') =>
     request<{ order: Order }>(`/orders/${id}/status`, { method: 'PATCH', json: { status } }).then((r) => r.order),
 }

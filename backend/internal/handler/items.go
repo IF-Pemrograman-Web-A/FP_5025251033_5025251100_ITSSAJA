@@ -8,7 +8,6 @@ import (
 	"log"
 	"mime/multipart"
 	"net/http"
-	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -16,6 +15,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 
 	"itssaja/backend/internal/middleware"
 	"itssaja/backend/internal/model"
@@ -53,28 +53,32 @@ type sellerInfo struct {
 }
 
 type itemResponse struct {
-	ID          uint       `json:"id"`
-	Title       string     `json:"title"`
-	Description string     `json:"description"`
-	PhotoURL    string     `json:"photo_url"`
-	Price       int64      `json:"price"`
-	Stock       int        `json:"stock"`
-	IsOwner     bool       `json:"is_owner"` // "status": true bila item ini milik user yang sedang melihat
-	Seller      sellerInfo `json:"seller"`
-	CreatedAt   time.Time  `json:"created_at"`
+	ID            uint       `json:"id"`
+	Title         string     `json:"title"`
+	Description   string     `json:"description"`
+	PhotoURL      string     `json:"photo_url"`
+	Category      string     `json:"category"`       // slug, mis. "electronics"
+	CategoryLabel string     `json:"category_label"` // label tampilan, mis. "Electronics & Gadgets"
+	Price         int64      `json:"price"`
+	Stock         int        `json:"stock"`
+	IsOwner       bool       `json:"is_owner"` // "status": true bila item ini milik user yang sedang melihat
+	Seller        sellerInfo `json:"seller"`
+	CreatedAt     time.Time  `json:"created_at"`
 }
 
 func toResponse(it model.Item, viewerID uint) itemResponse {
 	return itemResponse{
-		ID:          it.ID,
-		Title:       it.Title,
-		Description: it.Description,
-		PhotoURL:    it.PhotoURL,
-		Price:       it.Price,
-		Stock:       it.Stock,
-		IsOwner:     viewerID != 0 && it.SellerID == viewerID,
-		Seller:      sellerInfo{ID: it.Seller.ID, Name: it.Seller.Name},
-		CreatedAt:   it.CreatedAt,
+		ID:            it.ID,
+		Title:         it.Title,
+		Description:   it.Description,
+		PhotoURL:      it.PhotoURL,
+		Category:      it.Category.Slug,
+		CategoryLabel: it.Category.Name,
+		Price:         it.Price,
+		Stock:         it.Stock,
+		IsOwner:       viewerID != 0 && it.SellerID == viewerID,
+		Seller:        sellerInfo{ID: it.Seller.ID, Name: it.Seller.Name},
+		CreatedAt:     it.CreatedAt,
 	}
 }
 
@@ -103,7 +107,7 @@ func (h *Handler) GetItem(c *gin.Context) {
 		return
 	}
 	var item model.Item
-	if err := h.DB.Preload("Seller").First(&item, id).Error; err != nil {
+	if err := h.DB.Preload("Seller").Preload("Category").First(&item, id).Error; err != nil {
 		h.itemLookupError(c, err)
 		return
 	}
@@ -121,8 +125,20 @@ func (h *Handler) respondList(c *gin.Context, base *gorm.DB, uid uint) {
 		return
 	}
 
+	if slug := strings.TrimSpace(c.Query("category")); slug != "" {
+		cat, ok := h.categoryBySlug(c, slug)
+		if !ok {
+			return
+		}
+		base = base.Where("category_id = ?", cat.ID)
+	}
 	if q := strings.TrimSpace(c.Query("q")); q != "" {
 		base = base.Where("title ILIKE ?", "%"+escapeLike(q)+"%")
+	}
+	for key, op := range map[string]string{"min_price": ">=", "max_price": "<="} {
+		if v, err := strconv.ParseInt(c.Query(key), 10, 64); err == nil && v >= 0 {
+			base = base.Where("price "+op+" ?", v)
+		}
 	}
 	base = base.Session(&gorm.Session{}) // aman dipakai ulang untuk Count dan Find
 
@@ -133,7 +149,7 @@ func (h *Handler) respondList(c *gin.Context, base *gorm.DB, uid uint) {
 	}
 
 	var items []model.Item
-	if err := base.Preload("Seller").Order(order).Limit(limit).Offset((page - 1) * limit).Find(&items).Error; err != nil {
+	if err := base.Preload("Seller").Preload("Category").Order(order).Limit(limit).Offset((page - 1) * limit).Find(&items).Error; err != nil {
 		serverError(c, err)
 		return
 	}
@@ -152,7 +168,21 @@ func (h *Handler) CreateItem(c *gin.Context) {
 	if !h.readForm(c) {
 		return
 	}
+	// Kiriman ulang dari antrean offline: kembalikan produk yang sudah dibuat.
+	clientRef := strings.TrimSpace(c.PostForm("client_ref"))
+	if len(clientRef) > 36 {
+		failValidation(c, map[string]string{"client_ref": "must be at most 36 characters"})
+		return
+	}
+	if clientRef != "" && h.respondByClientRef(c, uid, clientRef) {
+		return
+	}
+
 	in, fields := parseItemForm(c)
+	cat, fields, ok := h.formCategory(c, fields)
+	if !ok {
+		return
+	}
 	fh, ok := formPhoto(c)
 	if !ok {
 		return
@@ -172,11 +202,18 @@ func (h *Handler) CreateItem(c *gin.Context) {
 	}
 
 	item := model.Item{
-		SellerID: uid, Title: in.Title, Description: in.Description,
+		SellerID: uid, Title: in.Title, Description: in.Description, CategoryID: cat.ID,
 		PhotoURL: photoURL, Price: in.Price, Stock: in.Stock,
 	}
-	if err := h.DB.Create(&item).Error; err != nil {
+	if clientRef != "" {
+		item.ClientRef = &clientRef
+	}
+	if err := h.DB.Omit(clause.Associations).Create(&item).Error; err != nil {
 		h.removePhoto(photoURL)
+		// Dua kiriman bersamaan dengan client_ref sama: yang kalah mengembalikan pemenangnya.
+		if errors.Is(err, gorm.ErrDuplicatedKey) && h.respondByClientRef(c, uid, clientRef) {
+			return
+		}
 		serverError(c, err)
 		return
 	}
@@ -195,6 +232,10 @@ func (h *Handler) UpdateItem(c *gin.Context) {
 		return
 	}
 	in, fields := parseItemForm(c)
+	cat, fields, ok := h.formCategory(c, fields)
+	if !ok {
+		return
+	}
 	fh, ok := formPhoto(c)
 	if !ok {
 		return
@@ -219,6 +260,7 @@ func (h *Handler) UpdateItem(c *gin.Context) {
 	err := h.DB.Model(&item).Updates(map[string]any{
 		"title":       in.Title,
 		"description": in.Description,
+		"category_id": cat.ID,
 		"photo_url":   newPhoto,
 		"price":       in.Price,
 		"stock":       in.Stock,
@@ -269,11 +311,40 @@ func (h *Handler) ownedItem(c *gin.Context, uid uint) (model.Item, bool) {
 
 func (h *Handler) respondItem(c *gin.Context, status int, id, uid uint) {
 	var item model.Item
-	if err := h.DB.Preload("Seller").First(&item, id).Error; err != nil {
+	if err := h.DB.Preload("Seller").Preload("Category").First(&item, id).Error; err != nil {
 		serverError(c, err)
 		return
 	}
 	c.JSON(status, gin.H{"item": toResponse(item, uid)})
+}
+
+// respondByClientRef menjawab 200 bila produk dengan client_ref itu sudah ada.
+func (h *Handler) respondByClientRef(c *gin.Context, uid uint, ref string) bool {
+	var item model.Item
+	if err := h.DB.Where("seller_id = ? AND client_ref = ?", uid, ref).Limit(1).Find(&item).Error; err != nil {
+		serverError(c, err)
+		return true
+	}
+	if item.ID == 0 {
+		return false
+	}
+	h.respondItem(c, http.StatusOK, item.ID, uid)
+	return true
+}
+
+// formCategory menerjemahkan field "category" (slug) menjadi baris categories.
+// ok=false berarti respons galat server sudah dikirim.
+func (h *Handler) formCategory(c *gin.Context, fields map[string]string) (model.Category, map[string]string, bool) {
+	var cat model.Category
+	slug := strings.TrimSpace(c.PostForm("category"))
+	if err := h.DB.Where("slug = ?", slug).Limit(1).Find(&cat).Error; err != nil {
+		serverError(c, err)
+		return cat, fields, false
+	}
+	if cat.ID == 0 {
+		fields["category"] = "must be an existing category"
+	}
+	return cat, fields, true
 }
 
 func (h *Handler) itemLookupError(c *gin.Context, err error) {
@@ -407,16 +478,11 @@ func (h *Handler) savePhoto(fh *multipart.FileHeader) (string, error) {
 	}
 	name := hex.EncodeToString(raw) + ext
 
-	dst, err := os.OpenFile(filepath.Join(h.Cfg.UploadDir, name), os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
+	data, err := io.ReadAll(src)
 	if err != nil {
 		return "", err
 	}
-	if _, err := io.Copy(dst, src); err != nil {
-		dst.Close()
-		_ = os.Remove(dst.Name())
-		return "", err
-	}
-	if err := dst.Close(); err != nil {
+	if err := h.DB.Create(&model.Photo{Name: name, Data: data}).Error; err != nil {
 		return "", err
 	}
 	return "/api/uploads/" + name, nil
@@ -426,9 +492,8 @@ func (h *Handler) removePhoto(url string) {
 	if url == "" {
 		return
 	}
-	path := filepath.Join(h.Cfg.UploadDir, filepath.Base(url))
-	if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {
-		log.Printf("remove photo %s: %v", path, err)
+	if err := h.DB.Delete(&model.Photo{}, "name = ?", filepath.Base(url)).Error; err != nil {
+		log.Printf("remove photo %s: %v", url, err)
 	}
 }
 

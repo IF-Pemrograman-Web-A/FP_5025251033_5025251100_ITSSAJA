@@ -32,21 +32,21 @@ export default function LoginPage() {
   return (
     <div className="flex flex-row justify-center items-center min-h-[calc(100vh-4rem)] p-3">
       <div className="bg-white p-8 rounded-lg shadow-md w-full max-w-md">
-        <h2 className="text-2xl font-bold mb-6 text-center">Login</h2>
+        <h1 className="text-2xl font-bold mb-6 text-center">Login</h1>
         <form onSubmit={handleSubmit} className="space-y-4">
           <FormField label="Username" id="username" type="text" autoComplete="username" required value={username} onChange={(e) => setUsername(e.target.value)} />
           <FormField label="Password" id="password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
           <div className="text-sm">
-            <Link to="/register" state={location.state} className="text-blue-500 hover:underline">
+            <Link to="/register" state={location.state} className="text-blue-700 hover:underline">
               Don't have an account? Register
             </Link>
           </div>
           {error && (
-            <p role="alert" className="text-sm text-red-600">
+            <p role="alert" className="text-sm text-red-700">
               {error}
             </p>
           )}
-          <button type="submit" disabled={busy} className="w-full bg-blue-500 hover:bg-blue-700 disabled:opacity-60 text-white font-bold my-3 py-2 px-4 rounded-md">
+          <button type="submit" disabled={busy} className="w-full bg-blue-600 hover:bg-blue-800 disabled:opacity-60 text-white font-bold my-3 py-2 px-4 rounded-md">
             {busy ? 'Logging in...' : 'Login'}
           </button>
         </form>

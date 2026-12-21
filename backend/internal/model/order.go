@@ -4,6 +4,7 @@ import "time"
 
 // Status order.
 const (
+	OrderPaid      = "paid" // sudah dibayar (simulasi); stok sudah dikurangi
 	OrderPending   = "pending"   // baru dibuat, menunggu diselesaikan penjual
 	OrderCompleted = "completed" // diselesaikan penjual
 	OrderCancelled = "cancelled" // dibatalkan pembeli/penjual; stok dikembalikan
@@ -35,7 +36,7 @@ type Order struct {
 type OrderItem struct {
 	ID       uint   `gorm:"primaryKey"`
 	OrderID  uint   `gorm:"not null;index"`
-	ItemID   *uint  `gorm:"index"`
+	ItemID   *uint  `gorm:"column:product_id;index"`
 	Item     *Item  `gorm:"foreignKey:ItemID;constraint:OnDelete:SET NULL"`
 	Title    string `gorm:"size:120;not null"`
 	Price    int64  `gorm:"not null"`

@@ -13,14 +13,14 @@ export const inputClass =
 export function FieldMessage({ id, error, hint }: { id: string; error?: string; hint?: string }) {
   if (error) {
     return (
-      <p id={`${id}-msg`} role="alert" className="mt-1 text-sm text-red-600">
+      <p id={`${id}-msg`} role="alert" className="mt-1 text-sm text-red-700">
         {error}
       </p>
     )
   }
   if (hint) {
     return (
-      <p id={`${id}-msg`} className="mt-1 text-xs text-gray-500">
+      <p id={`${id}-msg`} className="mt-1 text-xs text-gray-600">
         {hint}
       </p>
     )

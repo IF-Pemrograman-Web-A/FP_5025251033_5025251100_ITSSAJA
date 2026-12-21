@@ -1,12 +1,15 @@
 package database
 
 import (
+	_ "embed"
 	"fmt"
 	"log"
+	"os"
 	"time"
 
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 	"gorm.io/gorm/logger"
 
 	"itssaja/backend/internal/model"
@@ -15,7 +18,7 @@ import (
 func Connect(dsn string) (*gorm.DB, error) {
 	cfg := &gorm.Config{
 		TranslateError: true,
-		Logger:         logger.Default.LogMode(logger.Warn),
+		Logger:         logger.New(log.New(os.Stderr, "", log.LstdFlags), logger.Config{LogLevel: logger.Warn}),
 	}
 
 	var lastErr error
@@ -40,6 +43,31 @@ func Connect(dsn string) (*gorm.DB, error) {
 	return nil, fmt.Errorf("connect database: %w", lastErr)
 }
 
+//go:embed upgrade.sql
+var upgradeSQL string
+
+// DefaultCategories diisi ulang (tanpa menimpa) setiap start.
+var DefaultCategories = []model.Category{
+	{Slug: "books-stationery", Name: "Books & Stationery"},
+	{Slug: "electronics", Name: "Electronics & Gadgets"},
+	{Slug: "lab-tools", Name: "Lab & Engineering Tools"},
+	{Slug: "fashion", Name: "Fashion & Accessories"},
+	{Slug: "food-drinks", Name: "Food & Beverages"},
+	{Slug: "dorm-home", Name: "Dorm & Home Essentials"},
+	{Slug: "vehicles", Name: "Vehicles & Accessories"},
+	{Slug: "hobbies-sports", Name: "Hobbies & Sports"},
+	{Slug: "merch-tickets", Name: "Merchandise & Tickets"},
+	{Slug: "services", Name: "Services"},
+	{Slug: model.DefaultCategory, Name: "Others"},
+}
+
 func Migrate(db *gorm.DB) error {
-	return db.AutoMigrate(&model.User{}, &model.Item{}, &model.Order{}, &model.OrderItem{})
+	if err := db.Exec(upgradeSQL).Error; err != nil {
+		return fmt.Errorf("upgrade schema: %w", err)
+	}
+	if err := db.AutoMigrate(&model.User{}, &model.Category{}, &model.Item{}, &model.Order{}, &model.OrderItem{}, &model.CartItem{}, &model.Photo{}); err != nil {
+		return err
+	}
+	seed := append([]model.Category(nil), DefaultCategories...) // Create mengisi ID pada salinan
+	return db.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "slug"}}, DoNothing: true}).Create(&seed).Error
 }

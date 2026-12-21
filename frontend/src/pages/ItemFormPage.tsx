@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import FormField, { FieldMessage, inputClass } from '../components/FormField'
-import { api, ApiError, isAbort, type FieldErrors, type Item } from '../lib/api'
+import CategorySelect from '../components/CategorySelect'
+import { api, ApiError, isAbort, isUnreachable, type FieldErrors, type Item } from '../lib/api'
+import { useAuth } from '../context/AuthContext'
+import { newId, productForm, queueProduct } from '../lib/outbox'
 
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp']
@@ -59,10 +62,10 @@ function EditItem({ id }: { id: string }) {
   if (state.status === 'error') {
     return (
       <Shell title="Edit item">
-        <p role="alert" className="text-red-600">
+        <p role="alert" className="text-red-700">
           {state.message}
         </p>
-        <Link to="/my-items" className="text-blue-600 hover:underline">
+        <Link to="/my-items" className="text-blue-700 hover:underline">
           Back to My Items
         </Link>
       </Shell>
@@ -74,9 +77,12 @@ function EditItem({ id }: { id: string }) {
 function ItemForm({ item }: { item?: Item }) {
   const navigate = useNavigate()
   const editing = item !== undefined
+  const { user } = useAuth()
+  const [clientRef] = useState(newId) // sama untuk setiap percobaan kirim form ini
 
   const [title, setTitle] = useState(item?.title ?? '')
   const [description, setDescription] = useState(item?.description ?? '')
+  const [category, setCategory] = useState(item?.category ?? '')
   const [price, setPrice] = useState(item ? String(item.price) : '')
   const [stock, setStock] = useState(item ? String(item.stock) : '')
   const [photo, setPhoto] = useState<File | null>(null)
@@ -121,6 +127,7 @@ function ItemForm({ item }: { item?: Item }) {
     const f: FieldErrors = {}
     const t = title.trim()
     if (t.length < 1 || [...t].length > 120) f.title = 'Required, at most 120 characters.'
+    if (category === '') f.category = 'Please choose a category.'
     if ([...description.trim()].length > 2000) f.description = 'At most 2000 characters.'
     if (!/^\d+$/.test(price.trim()) || Number(price) > 10_000_000_000) f.price = 'Whole number of Rupiah, 0 to 10,000,000,000.'
     if (!/^\d+$/.test(stock.trim()) || Number(stock) > 1_000_000) f.stock = 'Whole number, 0 to 1,000,000.'
@@ -135,13 +142,16 @@ function ItemForm({ item }: { item?: Item }) {
     setFields(problems)
     if (Object.keys(problems).length > 0) return
 
-    const form = new FormData()
-    form.set('title', title.trim())
-    form.set('description', description.trim())
-    form.set('price', price.trim())
-    form.set('stock', stock.trim())
-    if (photo) form.set('photo', photo)
-    else if (removePhoto) form.set('remove_photo', 'true')
+    const data: Record<string, string> = {
+      title: title.trim(),
+      description: description.trim(),
+      category,
+      price: price.trim(),
+      stock: stock.trim(),
+    }
+    if (!editing) data.client_ref = clientRef
+    if (!photo && removePhoto) data.remove_photo = 'true'
+    const form = productForm(data, photo)
 
     setBusy(true)
     try {
@@ -149,6 +159,22 @@ function ItemForm({ item }: { item?: Item }) {
       else await api.createItem(form)
       navigate('/my-items')
     } catch (err) {
+      if (isUnreachable(err)) {
+        if (!editing && user) {
+          // Simpan di IndexedDB; SyncStatus mengunggahnya saat tersambung.
+          try {
+            await queueProduct(user.id, data, photo)
+            navigate('/my-items')
+          } catch {
+            setError('Could not save on this device (storage is full or blocked).')
+            setBusy(false)
+          }
+        } else {
+          setError('Editing a product needs a connection.')
+          setBusy(false)
+        }
+        return
+      }
       if (err instanceof ApiError) {
         setFields(err.fields)
         if (Object.keys(err.fields).length === 0) {
@@ -184,6 +210,28 @@ function ItemForm({ item }: { item?: Item }) {
           <FieldMessage id="description" error={fields.description} />
         </div>
 
+        <div>
+          <label htmlFor="category" className="block text-sm font-medium text-gray-700">
+            Category
+          </label>
+          <CategorySelect
+            id="category"
+            value={category}
+            onChange={(v) => {
+              setCategory(v)
+              setFields((f) => {
+                const { category: _drop, ...rest } = f
+                return rest
+              })
+            }}
+            emptyLabel="Select a category"
+            invalid={!!fields.category}
+            describedBy={fields.category ? 'category-msg' : undefined}
+            className={`${inputClass} bg-white ${fields.category ? 'border-red-500' : ''}`}
+          />
+          <FieldMessage id="category" error={fields.category} />
+        </div>
+
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField label="Price (Rp)" id="price" type="number" inputMode="numeric" min={0} step={1} required value={price} onChange={(e) => setPrice(e.target.value)} error={fields.price} />
           <FormField label="Stock" id="stock" type="number" inputMode="numeric" min={0} step={1} required value={stock} onChange={(e) => setStock(e.target.value)} error={fields.stock} />
@@ -217,13 +265,13 @@ function ItemForm({ item }: { item?: Item }) {
         </div>
 
         {error && (
-          <p role="alert" className="text-sm text-red-600">
+          <p role="alert" className="text-sm text-red-700">
             {error}
           </p>
         )}
 
         <div className="flex gap-3">
-          <button type="submit" disabled={busy} className="bg-blue-500 hover:bg-blue-700 disabled:opacity-60 text-white font-bold py-2 px-5 rounded-md">
+          <button type="submit" disabled={busy} className="bg-blue-600 hover:bg-blue-800 disabled:opacity-60 text-white font-bold py-2 px-5 rounded-md">
             {busy ? 'Saving...' : editing ? 'Save changes' : 'Add item'}
           </button>
           <Link to="/my-items" className="bg-gray-300 hover:bg-gray-400 font-bold py-2 px-5 rounded-md">

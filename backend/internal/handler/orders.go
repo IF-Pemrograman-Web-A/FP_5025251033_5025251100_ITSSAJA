@@ -181,13 +181,7 @@ func (h *Handler) Checkout(c *gin.Context) {
 			}
 			created = append(created, o.ID)
 		}
-		for _, l := range lines {
-			if err := tx.Model(&model.Item{}).Where("id = ?", l.ItemID).
-				Update("stock", gorm.Expr("stock - ?", l.Quantity)).Error; err != nil {
-				return err
-			}
-		}
-		return nil
+		return tx.Where("user_id = ? AND product_id IN ?", uid, ids).Delete(&model.CartItem{}).Error
 	})
 	if errors.Is(err, errCheckoutRejected) {
 		c.AbortWithStatusJSON(http.StatusConflict, gin.H{
@@ -256,8 +250,8 @@ func (h *Handler) listOrders(c *gin.Context, column string) {
 
 	base := h.DB.Model(&model.Order{}).Where(column+" = ?", uid)
 	if s := c.Query("status"); s != "" {
-		if !slices.Contains([]string{model.OrderPending, model.OrderCompleted, model.OrderCancelled}, s) {
-			failValidation(c, map[string]string{"status": "must be one of: pending, completed, cancelled"})
+		if !slices.Contains([]string{model.OrderPending, model.OrderPaid, model.OrderCompleted, model.OrderCancelled}, s) {
+			failValidation(c, map[string]string{"status": "must be one of: pending, paid, completed, cancelled"})
 			return
 		}
 		base = base.Where("status = ?", s)
@@ -322,8 +316,8 @@ func (h *Handler) UpdateOrderStatus(c *gin.Context) {
 		fail(c, http.StatusBadRequest, "invalid JSON body")
 		return
 	}
-	if req.Status != model.OrderCompleted && req.Status != model.OrderCancelled {
-		failValidation(c, map[string]string{"status": "must be one of: completed, cancelled"})
+	if req.Status != model.OrderPaid && req.Status != model.OrderCompleted && req.Status != model.OrderCancelled {
+		failValidation(c, map[string]string{"status": "must be one of: paid, completed, cancelled"})
 		return
 	}
 
@@ -346,19 +340,47 @@ func (h *Handler) UpdateOrderStatus(c *gin.Context) {
 			status, msg = http.StatusForbidden, "only the seller can complete an order"
 			return nil
 		}
-		if o.Status != model.OrderPending {
-			status, msg = http.StatusConflict, "order is already "+o.Status
+		if req.Status == model.OrderPaid && o.BuyerID != uid {
+			status, msg = http.StatusForbidden, "only the buyer can pay an order"
 			return nil
 		}
-
-		if req.Status == model.OrderCancelled {
+		// pending -> paid -> completed; batal boleh dari pending atau paid.
+		allowed := map[string]bool{
+			model.OrderPaid:      o.Status == model.OrderPending,
+			model.OrderCompleted: o.Status == model.OrderPaid,
+			model.OrderCancelled: o.Status == model.OrderPending || o.Status == model.OrderPaid,
+		}
+		if !allowed[req.Status] {
+			status, msg = http.StatusConflict, "order is "+o.Status
+			return nil
+		}
+		// Stok berkurang saat dibayar, kembali bila order yang sudah dibayar dibatalkan.
+		paying := req.Status == model.OrderPaid
+		if paying || (req.Status == model.OrderCancelled && o.Status == model.OrderPaid) {
 			var lines []model.OrderItem
-			if err := tx.Where("order_id = ? AND item_id IS NOT NULL", o.ID).Order("item_id ASC").Find(&lines).Error; err != nil {
+			if err := tx.Where("order_id = ?", o.ID).Order("product_id ASC").Find(&lines).Error; err != nil {
 				return err
 			}
+			// Cek semua baris dulu (terkunci) agar tidak ada pengurangan sebagian.
+			if paying {
+				for _, l := range lines {
+					var it model.Item
+					if l.ItemID == nil || tx.Clauses(clause.Locking{Strength: "UPDATE"}).First(&it, *l.ItemID).Error != nil || it.Stock < l.Quantity {
+						status, msg = http.StatusConflict, "not enough stock for "+l.Title
+						return nil
+					}
+				}
+			}
 			for _, l := range lines {
+				if l.ItemID == nil {
+					continue
+				}
+				delta := l.Quantity
+				if paying {
+					delta = -delta
+				}
 				if err := tx.Model(&model.Item{}).Where("id = ?", *l.ItemID).
-					Update("stock", gorm.Expr("stock + ?", l.Quantity)).Error; err != nil {
+					Update("stock", gorm.Expr("stock + ?", delta)).Error; err != nil {
 					return err
 				}
 			}

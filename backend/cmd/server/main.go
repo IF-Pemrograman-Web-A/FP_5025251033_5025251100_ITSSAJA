@@ -5,11 +5,13 @@ import (
 	"errors"
 	"log"
 	"net/http"
+	"net/http/cgi"
 	"os"
 	"os/signal"
 	"syscall"
 	"time"
 
+	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
 
 	"itssaja/backend/internal/config"
@@ -18,19 +20,29 @@ import (
 )
 
 func main() {
-	_ = godotenv.Load() 
+	_ = godotenv.Load()
+	_ = godotenv.Load("../../itssaja.env") // cPanel: di luar public_html 
 
 	cfg, err := config.Load()
 	if err != nil {
 		log.Fatalf("config: %v", err)
 	}
-	if err := os.MkdirAll(cfg.UploadDir, 0o755); err != nil {
-		log.Fatalf("upload dir: %v", err)
-	}
 
 	db, err := database.Connect(cfg.DatabaseURL)
 	if err != nil {
 		log.Fatalf("%v", err)
+	}
+	// cPanel menjalankan binary ini sebagai CGI: stdout hanya untuk respons.
+	if os.Getenv("GATEWAY_INTERFACE") != "" {
+		gin.SetMode(gin.ReleaseMode)
+		gin.DefaultWriter = os.Stderr
+		if os.Getenv("HTTP_AUTHORIZATION") == "" {
+			os.Setenv("HTTP_AUTHORIZATION", os.Getenv("REDIRECT_HTTP_AUTHORIZATION"))
+		}
+		if err := cgi.Serve(router.New(db, cfg)); err != nil {
+			log.Fatal(err)
+		}
+		return
 	}
 	if err := database.Migrate(db); err != nil {
 		log.Fatalf("migrate: %v", err)

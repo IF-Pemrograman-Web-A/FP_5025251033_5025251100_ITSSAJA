@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useCart } from '../context/CartContext'
 import { api, ApiError, type OrderProblem, type PaymentMethod } from '../lib/api'
 import { formatRupiah } from '../lib/format'
+import { useOnline, useOutbox } from '../lib/outbox'
 import { paymentLabels } from '../components/OrderCard'
 
 const paymentMethods = (Object.keys(paymentLabels) as PaymentMethod[]).map((value) => ({
@@ -14,11 +15,22 @@ const paymentMethods = (Object.keys(paymentLabels) as PaymentMethod[]).map((valu
 export default function CartPage() {
   const navigate = useNavigate()
   const { user } = useAuth()
-  const { items, totalPrice, setQuantity, removeItem, limitStock, clear } = useCart()
+  const { items, totalPrice, loading, syncError, setQuantity, removeItem, limitStock, refresh, clear } = useCart()
+  const online = useOnline()
+  const unsynced = useOutbox(user?.id ?? null).some((e) => e.kind === 'cart' && e.waiting)
   const [payment, setPayment] = useState<PaymentMethod>(paymentMethods[0].value)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
   const [notices, setNotices] = useState<string[]>([])
+
+  // Keranjang tersimpan di server dan bisa berubah di tempat lain (stok terjual, harga diubah,
+  // perangkat lain): ambil yang terbaru setiap halaman ini dibuka.
+  useEffect(() => {
+    if (user) void refresh()
+  }, [user, refresh])
+
+  // Baris yang tidak bisa di-checkout apa adanya: barang habis atau jumlah melebihi stok terkini.
+  const problemLines = items.filter((i) => i.quantity > i.item.stock)
 
   // Server menolak sebagian baris (stok berubah, item dihapus, dsb.): sesuaikan keranjang
   // dan jelaskan per item, supaya pembeli bisa mencoba lagi tanpa menebak.
@@ -84,10 +96,27 @@ export default function CartPage() {
           </div>
         )}
 
-        {items.length === 0 ? (
+        {syncError && (
+          <p role="alert" className="w-full rounded-lg bg-red-100 p-3 text-sm text-red-800 shadow-md">
+            {syncError}
+          </p>
+        )}
+
+        {!user ? (
+          <div className="bg-white p-6 rounded-lg shadow-md w-full text-center text-gray-600">
+            <p>Log in to use your cart. It is saved to your account.</p>
+            <Link to="/login" state={{ from: '/cart' }} className="inline-block mt-3 text-blue-700 hover:underline">
+              Log in
+            </Link>
+          </div>
+        ) : loading && items.length === 0 ? (
+          <p role="status" className="bg-white p-6 rounded-lg shadow-md w-full text-center text-gray-600">
+            Loading your cart...
+          </p>
+        ) : items.length === 0 ? (
           <div className="bg-white p-6 rounded-lg shadow-md w-full text-center text-gray-600">
             <p>Your cart is empty.</p>
-            <Link to="/" className="inline-block mt-3 text-blue-600 hover:underline">
+            <Link to="/" className="inline-block mt-3 text-blue-700 hover:underline">
               Browse products
             </Link>
           </div>
@@ -103,11 +132,16 @@ export default function CartPage() {
                 <p className="text-gray-600 mb-2">
                   Price: {formatRupiah(item.price)} &times; {quantity} = {formatRupiah(item.price * quantity)}
                 </p>
+                {quantity > item.stock && (
+                  <p role="alert" className="mb-2 text-sm font-medium text-yellow-800">
+                    {item.stock < 1 ? 'This item is sold out.' : `Only ${item.stock} left in stock.`}
+                  </p>
+                )}
                 <div className="flex justify-end items-center">
                   <button
                     type="button"
                     onClick={() => removeItem(item.id)}
-                    className="bg-red-500 hover:bg-red-700 text-white font-bold py-1 px-3 rounded-md"
+                    className="bg-red-600 hover:bg-red-800 text-white font-bold py-1 px-3 rounded-md"
                   >
                     Remove
                   </button>
@@ -144,8 +178,9 @@ export default function CartPage() {
 
             <div className="w-full rounded-lg bg-white/85 p-4 shadow-md">
               <div className="mb-6">
-                <h2 className="text-lg font-semibold mb-2">Payment Method:</h2>
+                <label htmlFor="payment" className="block text-lg font-semibold mb-2">Payment Method:</label>
                 <select
+                  id="payment"
                   value={payment}
                   onChange={(e) => setPayment(e.target.value as PaymentMethod)}
                   className="border border-gray-300 rounded-md p-2 bg-white"
@@ -166,16 +201,31 @@ export default function CartPage() {
               <p className="text-gray-600 mb-2">Total Price: {formatRupiah(totalPrice)}</p>
 
               {error && (
-                <p role="alert" className="mb-2 text-sm text-red-600">
+                <p role="alert" className="mb-2 text-sm text-red-700">
                   {error}
                 </p>
+              )}
+              {problemLines.length > 0 && (
+                <div className="mb-3 flex flex-wrap items-center gap-3 rounded-md bg-yellow-100 p-3 text-sm text-yellow-900">
+                  <span>Some items exceed the available stock. Adjust them to continue.</span>
+                  <button
+                    type="button"
+                    onClick={() => problemLines.forEach((i) => limitStock(i.item.id, i.item.stock))}
+                    className="rounded-md bg-yellow-700 px-3 py-1 font-bold text-white hover:bg-yellow-800"
+                  >
+                    Adjust automatically
+                  </button>
+                </div>
+              )}
+              {(!online || unsynced) && (
+                <p className="mb-2 text-sm text-yellow-900">Checkout needs a connection and a synced cart.</p>
               )}
               <div className="flex justify-end">
                 <button
                   type="button"
-                  disabled={submitting || !user}
+                  disabled={submitting || !user || problemLines.length > 0 || !online || unsynced}
                   onClick={handleCheckout}
-                  className="bg-blue-500 hover:bg-blue-700 disabled:opacity-50 text-white font-bold py-2 px-4 rounded-md"
+                  className="bg-blue-600 hover:bg-blue-800 disabled:opacity-50 text-white font-bold py-2 px-4 rounded-md"
                 >
                   {submitting ? 'Placing order...' : 'Proceed to Checkout'}
                 </button>

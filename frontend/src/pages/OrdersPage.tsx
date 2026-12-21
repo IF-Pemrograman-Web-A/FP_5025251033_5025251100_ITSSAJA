@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import OrderCard from '../components/OrderCard'
 import Pagination from '../components/Pagination'
 import ListStatus from '../components/ListStatus'
@@ -15,8 +15,10 @@ const tabs: { value: Tab; label: string }[] = [
 export default function OrdersPage() {
   const location = useLocation()
   const navigate = useNavigate()
-  const [tab, setTab] = useState<Tab>('buyer')
+  const [params, setParams] = useSearchParams()
+  const tab: Tab = params.get('tab') === 'seller' ? 'seller' : 'buyer'
   const [page, setPage] = useState(1)
+  useEffect(() => setPage(1), [tab])
   const list = useOrderList(tab, page)
 
   // Banner "order dibuat" dikirim lewat state navigasi dari checkout; tampilkan sekali lalu bersihkan,
@@ -43,16 +45,14 @@ export default function OrdersPage() {
         </p>
       )}
 
-      <div role="tablist" aria-label="Order lists" className="w-full flex gap-2">
+      <div role="group" aria-label="Order lists" className="w-full flex gap-2">
         {tabs.map((t) => (
           <button
             key={t.value}
             type="button"
-            role="tab"
-            aria-selected={tab === t.value}
+            aria-pressed={tab === t.value}
             onClick={() => {
-              setTab(t.value)
-              setPage(1)
+              setParams(t.value === 'seller' ? { tab: 'seller' } : {}, { replace: true })
             }}
             className={`rounded-md px-4 py-2 font-bold ${
               tab === t.value ? 'bg-blue-600 text-white' : 'bg-white/85 text-blue-800 hover:bg-blue-100'
@@ -75,7 +75,7 @@ export default function OrdersPage() {
           {tab === 'buyer' ? (
             <>
               <p>You haven't bought anything yet.</p>
-              <Link to="/" className="inline-block mt-3 text-blue-600 hover:underline">
+              <Link to="/" className="inline-block mt-3 text-blue-700 hover:underline">
                 Browse products
               </Link>
             </>

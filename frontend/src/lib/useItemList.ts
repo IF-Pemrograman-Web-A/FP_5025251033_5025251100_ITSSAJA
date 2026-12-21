@@ -14,7 +14,7 @@ type State =
  * 'mine' = GET /api/me/items. Mengambil ulang saat parameter berubah atau user berganti (login/logout),
  * dan menunggu sesi tersimpan selesai dipulihkan agar tidak fetch dua kali.
  */
-export function useItemList(source: 'feed' | 'mine', { q, sort, page }: Pick<ListParams, 'q' | 'sort' | 'page'>) {
+export function useItemList(source: 'feed' | 'mine', { q, category, sort, page, minPrice, maxPrice }: Omit<ListParams, 'limit'>) {
   const { user, ready } = useAuth()
   const userId = user?.id ?? null
   const [state, setState] = useState<State>({ status: 'loading', data: null })
@@ -25,7 +25,7 @@ export function useItemList(source: 'feed' | 'mine', { q, sort, page }: Pick<Lis
     const ac = new AbortController()
     setState((s) => ({ status: 'loading', data: s.data }))
     const fetcher = source === 'mine' ? api.listMyItems : api.listItems
-    fetcher({ q, sort, page, limit: PAGE_SIZE }, ac.signal)
+    fetcher({ q, category, sort, page, minPrice, maxPrice, limit: PAGE_SIZE }, ac.signal)
       .then((data) => setState({ status: 'ok', data }))
       .catch((e) => {
         if (isAbort(e)) return
@@ -33,7 +33,7 @@ export function useItemList(source: 'feed' | 'mine', { q, sort, page }: Pick<Lis
         setState((s) => ({ status: 'error', data: s.data, message }))
       })
     return () => ac.abort()
-  }, [ready, userId, source, q, sort, page, reloadKey])
+  }, [ready, userId, source, q, category, sort, page, minPrice, maxPrice, reloadKey])
 
   const reload = useCallback(() => setReloadKey((k) => k + 1), [])
   return { ...state, reload }

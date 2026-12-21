@@ -1,0 +1,207 @@
+newman
+
+ITSSaja API
+
+❏ Auth
+↳ Health
+  GET http://localhost:18080/api/health [200 OK, 171B, 19ms]
+  ✓  status 200
+
+↳ Register seller
+  POST http://localhost:18080/api/auth/register [201 Created, 446B, 62ms]
+  ✓  status 201
+
+↳ Register buyer
+  POST http://localhost:18080/api/auth/register [201 Created, 445B, 59ms]
+  ✓  status 201
+
+↳ Login seller
+  POST http://localhost:18080/api/auth/login [200 OK, 439B, 58ms]
+  ✓  status 200
+
+↳ Login salah password
+  POST http://localhost:18080/api/auth/login [401 Unauthorized, 206B, 69ms]
+  ✓  status 401
+
+↳ Me
+  GET http://localhost:18080/api/me [200 OK, 287B, 2ms]
+  ✓  status 200
+  ✓  username benar
+
+↳ Me tanpa token
+  GET http://localhost:18080/api/me [401 Unauthorized, 201B, 1ms]
+  ✓  status 401
+
+❏ Kategori (Admin)
+↳ Daftar kategori
+  GET http://localhost:18080/api/categories [200 OK, 1.25kB, 4ms]
+  ✓  status 200
+  ✓  ada kategori bawaan
+
+↳ Tambah kategori
+  POST http://localhost:18080/api/categories [201 Created, 274B, 8ms]
+  ✓  status 201
+
+↳ Tambah nama ganda
+  POST http://localhost:18080/api/categories [409 Conflict, 214B, 3ms]
+  ✓  status 409
+
+↳ Ubah kategori
+  PUT http://localhost:18080/api/categories/23 [200 OK, 274B, 4ms]
+  ✓  status 200
+  ✓  slug tetap
+
+↳ Ubah oleh user lain
+  PUT http://localhost:18080/api/categories/23 [403 Forbidden, 217B, 2ms]
+  ✓  status 403
+
+❏ Produk (Admin)
+↳ Tambah produk dengan foto
+  POST http://localhost:18080/api/items (node:13483) [DEP0044] DeprecationWarning: The `util.isArray` API is deprecated. Please use `Array.isArray()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[201 Created, 496B, 9ms]
+  ✓  status 201
+  ✓  foto tersimpan
+
+↳ Kirim ulang client_ref (sinkron offline)
+  POST http://localhost:18080/api/items [200 OK, 491B, 2ms]
+  ✓  status 200
+  ✓  tidak duplikat
+
+↳ Tambah produk tidak valid
+  POST http://localhost:18080/api/items [422 Unprocessable Entity, 416B, 5ms]
+  ✓  status 422
+  ✓  galat per kolom
+
+↳ Ubah produk
+  PUT http://localhost:18080/api/items/4 [200 OK, 475B, 5ms]
+  ✓  status 200
+  ✓  harga berubah
+
+↳ Ubah produk user lain
+  PUT http://localhost:18080/api/items/4 [403 Forbidden, 209B, 2ms]
+  ✓  status 403
+
+↳ Produk saya
+  GET http://localhost:18080/api/me/items [200 OK, 507B, 3ms]
+  ✓  status 200
+  ✓  1 produk
+
+↳ Hapus kategori yang dipakai
+  DELETE http://localhost:18080/api/categories/23 [409 Conflict, 212B, 1ms]
+  ✓  status 409
+
+❏ Katalog
+↳ Cari + filter kategori + harga
+  GET http://localhost:18080/api/items?q=Produk%20840903029&category=postman-840903029&min_price=1000&max_price=50000&sort=price-asc [200 OK, 508B, 3ms]
+  ✓  status 200
+  ✓  produk ditemukan
+
+↳ Filter di luar rentang harga
+  GET http://localhost:18080/api/items?q=Produk%20840903029&max_price=1000 [200 OK, 197B, 2ms]
+  ✓  status 200
+  ✓  kosong
+
+↳ Detail produk
+  GET http://localhost:18080/api/items/4 [200 OK, 476B, 2ms]
+  ✓  status 200
+
+❏ Keranjang (Pembeli)
+↳ Tambah ke keranjang
+  POST http://localhost:18080/api/me/cart/items [200 OK, 501B, 4ms]
+  ✓  status 200
+
+↳ Ubah jumlah (dipotong ke stok)
+  PUT http://localhost:18080/api/me/cart/items/4 [200 OK, 501B, 5ms]
+  ✓  status 200
+  ✓  jumlah = stok
+
+↳ Hapus dari keranjang
+  DELETE http://localhost:18080/api/me/cart/items/4 [200 OK, 168B, 2ms]
+  ✓  status 200
+  ✓  kosong
+
+↳ Isi lagi
+  PUT http://localhost:18080/api/me/cart/items/4 [200 OK, 501B, 2ms]
+  ✓  status 200
+
+↳ Lihat keranjang
+  GET http://localhost:18080/api/me/cart [200 OK, 501B, 1ms]
+  ✓  status 200
+  ✓  1 baris
+
+↳ Produk sendiri ditolak
+  PUT http://localhost:18080/api/me/cart/items/4 [409 Conflict, 214B, 3ms]
+  ✓  status 409
+
+❏ Pesanan
+↳ Checkout
+  POST http://localhost:18080/api/orders [201 Created, 504B, 4ms]
+  ✓  status 201
+  ✓  status pending
+
+↳ Stok belum berkurang saat pending
+  GET http://localhost:18080/api/items/4 [200 OK, 476B, 1ms]
+  ✓  status 200
+  ✓  stok 5
+
+↳ Bayar (simulasi)
+  PATCH http://localhost:18080/api/orders/1/status [200 OK, 493B, 3ms]
+  ✓  status 200
+  ✓  paid
+
+↳ Stok berkurang setelah dibayar
+  GET http://localhost:18080/api/items/4 [200 OK, 476B, 3ms]
+  ✓  status 200
+  ✓  stok 3
+
+↳ Detail pesanan
+  GET http://localhost:18080/api/orders/1 [200 OK, 493B, 2ms]
+  ✓  status 200
+
+↳ Riwayat pembeli
+  GET http://localhost:18080/api/me/orders?status=paid [200 OK, 524B, 3ms]
+  ✓  status 200
+  ✓  ada
+
+↳ Pesanan masuk (Admin)
+  GET http://localhost:18080/api/me/sales [200 OK, 524B, 2ms]
+  ✓  status 200
+  ✓  ada
+
+↳ Selesaikan (Admin)
+  PATCH http://localhost:18080/api/orders/1/status [200 OK, 497B, 3ms]
+  ✓  status 200
+
+❏ Bersih-bersih
+↳ Kosongkan keranjang
+  DELETE http://localhost:18080/api/me/cart [200 OK, 168B, 2ms]
+  ✓  status 200
+
+↳ Hapus produk
+  DELETE http://localhost:18080/api/items/4 [204 No Content, 97B, 3ms]
+  ✓  status 204
+
+↳ Hapus kategori
+  DELETE http://localhost:18080/api/categories/23 [204 No Content, 97B, 1ms]
+  ✓  status 204
+
+┌─────────────────────────┬──────────────────┬─────────────────┐
+│                         │         executed │          failed │
+├─────────────────────────┼──────────────────┼─────────────────┤
+│              iterations │                1 │               0 │
+├─────────────────────────┼──────────────────┼─────────────────┤
+│                requests │               39 │               0 │
+├─────────────────────────┼──────────────────┼─────────────────┤
+│            test-scripts │               39 │               0 │
+├─────────────────────────┼──────────────────┼─────────────────┤
+│      prerequest-scripts │                1 │               0 │
+├─────────────────────────┼──────────────────┼─────────────────┤
+│              assertions │               58 │               0 │
+├─────────────────────────┴──────────────────┴─────────────────┤
+│ total run duration: 940ms                                    │
+├──────────────────────────────────────────────────────────────┤
+│ total data received: 9.06kB (approx)                         │
+├──────────────────────────────────────────────────────────────┤
+│ average response time: 9ms [min: 1ms, max: 69ms, s.d.: 18ms] │
+└──────────────────────────────────────────────────────────────┘

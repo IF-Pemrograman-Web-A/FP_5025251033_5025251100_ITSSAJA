@@ -11,7 +11,7 @@ export default function PhotoBackdrop() {
           alt=""
           className="h-full w-full scale-110 object-cover blur-sm"
         />
-        <div className="absolute inset-0 bg-white/30" />
+        <div className="absolute inset-0 bg-white/70" />
       </div>
       <Outlet />
     </div>

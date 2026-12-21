@@ -11,6 +11,7 @@ import MyItemsPage from './pages/MyItemsPage'
 import ItemFormPage from './pages/ItemFormPage'
 import ItemDetailPage from './pages/ItemDetailPage'
 import OrdersPage from './pages/OrdersPage'
+import CategoriesPage from './pages/CategoriesPage'
 import ProtectedRoute from './components/ProtectedRoute'
 import PhotoBackdrop from './components/PhotoBackdrop'
 
@@ -30,6 +31,7 @@ export default function App() {
             <Route path="my-items/new" element={<ItemFormPage />} />
             <Route path="my-items/:id/edit" element={<ItemFormPage />} />
             <Route path="orders" element={<OrdersPage />} />
+            <Route path="categories" element={<CategoriesPage />} />
           </Route>
           <Route path="about" element={<AboutPage />} />
           <Route path="*" element={<NotFoundPage />} />

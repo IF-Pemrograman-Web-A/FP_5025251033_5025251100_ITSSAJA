@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext'
 import { useCart } from '../context/CartContext'
 import AddToCartButton from '../components/AddToCartButton'
 import { ItemPhoto } from '../components/ProductCard'
+import CategoryBadge from '../components/CategoryBadge'
 
 type State =
   | { status: 'loading' }
@@ -50,13 +51,13 @@ export default function ItemDetailPage() {
   if (state.status === 'error') {
     return (
       <div role="alert" className="m-3 md:m-5 rounded-lg bg-white/90 p-6 text-center shadow-md">
-        <p className={state.notFound ? 'text-gray-700' : 'text-red-600'}>{state.message}</p>
+        <p className={state.notFound ? 'text-gray-700' : 'text-red-700'}>{state.message}</p>
         {!state.notFound && (
-          <button type="button" onClick={() => setReloadKey((k) => k + 1)} className="mt-2 text-blue-600 hover:underline">
+          <button type="button" onClick={() => setReloadKey((k) => k + 1)} className="mt-2 text-blue-700 hover:underline">
             Try again
           </button>
         )}
-        <Link to="/" className="mt-2 block text-blue-600 hover:underline">
+        <Link to="/" className="mt-2 block text-blue-700 hover:underline">
           Back to Home
         </Link>
       </div>
@@ -76,6 +77,9 @@ export default function ItemDetailPage() {
         <ItemPhoto item={item} className="h-64 md:h-96" />
         <div className="min-w-0 flex flex-col gap-2">
           <h1 className="text-2xl md:text-3xl font-bold text-blue-800 break-words">{item.title}</h1>
+          <div>
+            <CategoryBadge item={item} />
+          </div>
           <p className="text-2xl font-semibold">{formatRupiah(item.price)}</p>
           <p className="text-sm text-gray-600">
             {soldOut ? 'Sold out' : `Stock: ${item.stock}`} &middot; Sold by {item.seller.name}
@@ -83,7 +87,7 @@ export default function ItemDetailPage() {
           {item.description ? (
             <p className="mt-2 text-gray-700 whitespace-pre-line break-words">{item.description}</p>
           ) : (
-            <p className="mt-2 text-gray-500 italic">No description.</p>
+            <p className="mt-2 text-gray-600 italic">No description.</p>
           )}
           <div className="mt-auto pt-4 space-y-2">
             {item.is_owner ? (
@@ -91,7 +95,7 @@ export default function ItemDetailPage() {
                 <p className="text-sm text-gray-600">This is your item.</p>
                 <Link
                   to={`/my-items/${item.id}/edit`}
-                  className="block text-center bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md"
+                  className="block text-center bg-blue-600 hover:bg-blue-800 text-white font-bold py-2 px-4 rounded-md"
                 >
                   Edit item
                 </Link>
@@ -102,7 +106,7 @@ export default function ItemDetailPage() {
                 {inCart > 0 && (
                   <p role="status" className="text-sm text-gray-600">
                     In your cart: {inCart} &middot;{' '}
-                    <Link to="/cart" className="text-blue-600 hover:underline">
+                    <Link to="/cart" className="text-blue-700 hover:underline">
                       View cart
                     </Link>
                   </p>

@@ -10,8 +10,8 @@ export default function ListStatus({ loading, hasData, error, onRetry }: ListSta
   if (error) {
     return (
       <div role="alert" className="w-full rounded-lg bg-white/90 p-4 text-center shadow-md">
-        <p className="text-red-600">{error}</p>
-        <button type="button" onClick={onRetry} className="mt-2 text-blue-600 hover:underline">
+        <p className="text-red-700">{error}</p>
+        <button type="button" onClick={onRetry} className="mt-2 text-blue-700 hover:underline">
           Try again
         </button>
       </div>

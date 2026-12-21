@@ -6,6 +6,11 @@ import { CartProvider } from './context/CartContext'
 import App from './App'
 import './index.css'
 
+// Hanya di build produksi, agar tidak mengganggu hot reload saat development.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => void navigator.serviceWorker.register('/sw.js'))
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>

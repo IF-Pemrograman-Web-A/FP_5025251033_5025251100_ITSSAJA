@@ -48,7 +48,7 @@ export default function RegisterPage() {
   return (
     <div className="flex flex-row justify-center items-center min-h-[calc(100vh-4rem)] p-3">
       <div className="bg-white p-8 rounded-lg shadow-md w-full max-w-md">
-        <h2 className="text-2xl font-bold mb-6 text-center">Register</h2>
+        <h1 className="text-2xl font-bold mb-6 text-center">Register</h1>
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
           <FormField label="Name" id="name" type="text" autoComplete="name" required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} error={fields.name} />
           <FormField label="Username" id="username" type="text" autoComplete="username" required maxLength={32} value={username} onChange={(e) => setUsername(e.target.value)} error={fields.username} hint="3-32 characters: letters, digits, '_' or '.'" />
@@ -56,16 +56,16 @@ export default function RegisterPage() {
           <FormField label="Password" id="password" type="password" autoComplete="new-password" required value={password} onChange={(e) => setPassword(e.target.value)} error={fields.password} hint="At least 8 characters" />
           <FormField label="Re-type Password" id="confirm" type="password" autoComplete="new-password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} error={fields.confirm} />
           <div className="text-sm">
-            <Link to="/login" state={location.state} className="text-blue-500 hover:underline">
+            <Link to="/login" state={location.state} className="text-blue-700 hover:underline">
               Already have an account? Login
             </Link>
           </div>
           {error && (
-            <p role="alert" className="text-sm text-red-600">
+            <p role="alert" className="text-sm text-red-700">
               {error}
             </p>
           )}
-          <button type="submit" disabled={busy} className="w-full bg-blue-500 hover:bg-blue-700 disabled:opacity-60 text-white font-bold my-3 py-2 px-4 rounded-md">
+          <button type="submit" disabled={busy} className="w-full bg-blue-600 hover:bg-blue-800 disabled:opacity-60 text-white font-bold my-3 py-2 px-4 rounded-md">
             {busy ? 'Creating account...' : 'Register'}
           </button>
         </form>
