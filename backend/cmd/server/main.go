@@ -21,7 +21,7 @@ import (
 
 func main() {
 	_ = godotenv.Load()
-	_ = godotenv.Load("../../itssaja.env") 
+	_ = godotenv.Load("../../itssaja.env")
 
 	cfg, err := config.Load()
 	if err != nil {
@@ -43,8 +43,10 @@ func main() {
 		}
 		return
 	}
-	if err := database.Migrate(db); err != nil {
-		log.Fatalf("migrate: %v", err)
+	if os.Getenv("SKIP_MIGRATE") != "true" {
+		if err := database.Migrate(db); err != nil {
+			log.Fatalf("migrate: %v", err)
+		}
 	}
 
 	srv := &http.Server{
