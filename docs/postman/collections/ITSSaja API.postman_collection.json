@@ -1973,9 +1973,19 @@
   ],
   "variable": [
     {
-      "id": "e100456f-b751-43b9-9bdb-130727305b19",
+      "id": "11e43cca-d7a7-4e53-9d6e-519795e1903e",
       "key": "baseUrl",
       "value": "http://localhost:18080"
+    },
+    {
+      "id": "34e387c0-30cd-4cc3-bcb5-acb112c19320",
+      "key": "run",
+      "value": ""
+    },
+    {
+      "id": "e0f866dc-85c0-46f9-be17-895be43846e0",
+      "key": "sellerToken",
+      "value": ""
     }
   ]
 }
