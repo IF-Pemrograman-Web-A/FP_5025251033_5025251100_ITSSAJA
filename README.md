@@ -113,6 +113,9 @@ Bentuk item:
 `pending` → `paid` (pembeli; stok berkurang) → `completed` (penjual). Batal dari `paid` mengembalikan stok.
 Filter harga: `GET /api/items?min_price=&max_price=`. Deploy: `RENDER.md`.
 
+## Youtube Link
+[klik disini](https://youtu.be/nbu2tgagczs)
+
 ## ERD
 ```mermaid
 erDiagram
